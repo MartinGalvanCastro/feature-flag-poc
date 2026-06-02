@@ -1,0 +1,239 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-06-02T00:00:00.000Z",
+  "__export_source": "feature-flag-poc:hand-authored",
+  "resources": [
+    {
+      "_id": "wrk_featureflagpoc",
+      "_type": "workspace",
+      "name": "Feature Flag POC",
+      "description": "Hands-on comparison harness for Unleash + Flagsmith. Four endpoints, three Java consumption patterns, four seeded users with distinct plans and countries. Set x-user-id to one of: alice (free/ES), bob (pro/ES), carol (enterprise/US), dave (free/US).",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8080"
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 1748827200000,
+      "parentId": "wrk_featureflagpoc"
+    },
+    {
+      "_id": "env_local",
+      "_type": "environment",
+      "name": "Local",
+      "data": {
+        "base_url": "http://localhost:8080"
+      },
+      "color": "#7bd88f",
+      "isPrivate": false,
+      "metaSortKey": 1748827200001,
+      "parentId": "env_base"
+    },
+    {
+      "_id": "fld_greeting",
+      "_type": "request_group",
+      "name": "Pattern 1 — Static Enum  (/greeting)",
+      "description": "GreetingService uses AppFlag.FRIENDLY_GREETING.isActive() (Togglz-style). Zero DI for the flag check. User context is implicit via CurrentUserHolder. Flag off  → \"Hello {user}\". Flag on  → \"Hey {user}!\".",
+      "parentId": "wrk_featureflagpoc",
+      "metaSortKey": -1000
+    },
+    {
+      "_id": "req_greeting_alice",
+      "_type": "request",
+      "name": "alice  (free / ES)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/greeting",
+      "headers": [
+        { "name": "x-user-id", "value": "alice" }
+      ],
+      "parentId": "fld_greeting",
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_greeting_carol",
+      "_type": "request",
+      "name": "carol  (enterprise / US)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/greeting",
+      "headers": [
+        { "name": "x-user-id", "value": "carol" }
+      ],
+      "parentId": "fld_greeting",
+      "metaSortKey": -99
+    },
+    {
+      "_id": "fld_risky",
+      "_type": "request_group",
+      "name": "Pattern 3 — DI Singleton  (/risky-feature)",
+      "description": "RiskyFeatureService injects FeatureFlags + UserRepository. Builds EvalContext.fromUser(user) explicitly. Flag off  → 200 \"safe fallback\". Flag on  → 500 (simulated downstream failure). The kill-switch demo — flip the flag in Flagsmith UI to see the app recover within the SDK polling interval.",
+      "parentId": "wrk_featureflagpoc",
+      "metaSortKey": -900
+    },
+    {
+      "_id": "req_risky_alice",
+      "_type": "request",
+      "name": "alice  (free / ES)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/risky-feature",
+      "headers": [
+        { "name": "x-user-id", "value": "alice" }
+      ],
+      "parentId": "fld_risky",
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_risky_carol",
+      "_type": "request",
+      "name": "carol  (enterprise / US)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/risky-feature",
+      "headers": [
+        { "name": "x-user-id", "value": "carol" }
+      ],
+      "parentId": "fld_risky",
+      "metaSortKey": -99
+    },
+    {
+      "_id": "fld_checkout",
+      "_type": "request_group",
+      "name": "Pattern 2 — Strategy + Router  (/checkout)",
+      "description": "CheckoutService depends only on the Checkout interface. CheckoutRouter (@Primary) is the only flag-aware class — it picks LegacyCheckout vs NewCheckout based on AppFlag.NEW_CHECKOUT.isActive(). Flag off  → \"legacy checkout\". Flag on  → \"new checkout (v2)\".",
+      "parentId": "wrk_featureflagpoc",
+      "metaSortKey": -800
+    },
+    {
+      "_id": "req_checkout_alice",
+      "_type": "request",
+      "name": "alice  (free / ES)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/checkout",
+      "headers": [
+        { "name": "x-user-id", "value": "alice" }
+      ],
+      "parentId": "fld_checkout",
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_checkout_carol",
+      "_type": "request",
+      "name": "carol  (enterprise / US)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/checkout",
+      "headers": [
+        { "name": "x-user-id", "value": "carol" }
+      ],
+      "parentId": "fld_checkout",
+      "metaSortKey": -99
+    },
+    {
+      "_id": "fld_experiment",
+      "_type": "request_group",
+      "name": "Pattern 3 — Variant + Conditions  (/experiment)",
+      "description": "ExperimentService asks FeatureFlags.variant(...) with the user's attributes as the EvalContext. The flag in Flagsmith is multivariate (control / treatment) at 50/50 by default. To see attribute-based selection, add a segment override on the flag with rule (plan == enterprise) → 100% treatment. Then carol always lands on 'treatment'; alice/bob/dave hit the sticky 50/50 bucket.",
+      "parentId": "wrk_featureflagpoc",
+      "metaSortKey": -700
+    },
+    {
+      "_id": "req_exp_alice",
+      "_type": "request",
+      "name": "alice  (free / ES) — bucketed",
+      "method": "GET",
+      "url": "{{ _.base_url }}/experiment",
+      "headers": [
+        { "name": "x-user-id", "value": "alice" }
+      ],
+      "parentId": "fld_experiment",
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_exp_bob",
+      "_type": "request",
+      "name": "bob  (pro / ES) — bucketed",
+      "method": "GET",
+      "url": "{{ _.base_url }}/experiment",
+      "headers": [
+        { "name": "x-user-id", "value": "bob" }
+      ],
+      "parentId": "fld_experiment",
+      "metaSortKey": -99
+    },
+    {
+      "_id": "req_exp_carol",
+      "_type": "request",
+      "name": "carol  (enterprise / US) — segment override → treatment",
+      "method": "GET",
+      "url": "{{ _.base_url }}/experiment",
+      "headers": [
+        { "name": "x-user-id", "value": "carol" }
+      ],
+      "parentId": "fld_experiment",
+      "metaSortKey": -98
+    },
+    {
+      "_id": "req_exp_dave",
+      "_type": "request",
+      "name": "dave  (free / US) — bucketed",
+      "method": "GET",
+      "url": "{{ _.base_url }}/experiment",
+      "headers": [
+        { "name": "x-user-id", "value": "dave" }
+      ],
+      "parentId": "fld_experiment",
+      "metaSortKey": -97
+    },
+    {
+      "_id": "fld_negative",
+      "_type": "request_group",
+      "name": "Negative cases  (interceptor contract)",
+      "description": "CurrentUserInterceptor validates the x-user-id header BEFORE the controller runs. Missing header  → 400. Unknown user  → 404.",
+      "parentId": "wrk_featureflagpoc",
+      "metaSortKey": -600
+    },
+    {
+      "_id": "req_neg_noheader",
+      "_type": "request",
+      "name": "Missing header  → 400",
+      "method": "GET",
+      "url": "{{ _.base_url }}/greeting",
+      "headers": [],
+      "parentId": "fld_negative",
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_neg_unknown",
+      "_type": "request",
+      "name": "Unknown user (nobody)  → 404",
+      "method": "GET",
+      "url": "{{ _.base_url }}/greeting",
+      "headers": [
+        { "name": "x-user-id", "value": "nobody" }
+      ],
+      "parentId": "fld_negative",
+      "metaSortKey": -99
+    },
+    {
+      "_id": "fld_h2",
+      "_type": "request_group",
+      "name": "H2 Console  (verify seeded users)",
+      "description": "The H2 in-memory DB is seeded by UserSeeder.@PostConstruct with four users. Browse the H2 console URL in a normal browser tab (not Insomnia) and run SELECT * FROM users; — you should see alice, bob, carol, dave with their plan + country.",
+      "parentId": "wrk_featureflagpoc",
+      "metaSortKey": -500
+    },
+    {
+      "_id": "req_h2_console_link",
+      "_type": "request",
+      "name": "Open in browser:  /h2-console  (JDBC URL  jdbc:h2:mem:featureflagpoc, user  sa, blank password)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/h2-console",
+      "headers": [],
+      "parentId": "fld_h2",
+      "metaSortKey": -100
+    }
+  ]
+}
