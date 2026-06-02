@@ -1,0 +1,3 @@
+- generic [ref=e2]:
+  - alert "Loading" [ref=e4]
+  - status [ref=e5]

@@ -1,0 +1,38 @@
+- generic [ref=e7]:
+  - separator [ref=e8]
+  - generic [ref=e11]:
+    - img [ref=e13]
+    - generic [ref=e19]:
+      - generic [ref=e20]:
+        - heading "Sign in to Flagsmith" [level=3] [ref=e21]
+        - paragraph [ref=e22]: Log in to your account with one of these services.
+      - generic [ref=e23]:
+        - generic [ref=e25]:
+          - generic [ref=e27]:
+            - button "Single Sign-On" [ref=e30] [cursor=pointer]
+            - group [ref=e32]:
+              - generic [ref=e33]:
+                - generic [ref=e37]: Email Address / Username
+                - textbox "Email Address / Username" [active] [ref=e41]
+              - generic [ref=e42]:
+                - generic [ref=e43]:
+                  - generic [ref=e46]: Password
+                  - link "Forgot password" [ref=e48] [cursor=pointer]:
+                    - /url: /password-recovery
+                    - button "Forgot password" [ref=e49]
+                - generic [ref=e52]:
+                  - textbox "Password" [ref=e53]
+                  - img [ref=e55] [cursor=pointer]
+              - button "Log in" [ref=e58] [cursor=pointer]
+          - generic [ref=e60]:
+            - text: Creating a new account is easy
+            - link "Sign up" [ref=e61] [cursor=pointer]:
+              - /url: /signup
+              - button "Sign up" [ref=e62]
+        - generic [ref=e63]:
+          - text: By signing up you agree to our
+          - link "Terms of Service" [ref=e64] [cursor=pointer]:
+            - /url: https://flagsmith.com/terms-of-service/
+          - text: and
+          - link "Privacy Policy" [ref=e65] [cursor=pointer]:
+            - /url: https://flagsmith.com/privacy-policy/

@@ -1,0 +1,95 @@
+- generic [ref=e4]:
+  - navigation [ref=e7]:
+    - generic [ref=e8]:
+      - link [ref=e9] [cursor=pointer]:
+        - /url: /organisations
+        - img [ref=e10]
+      - generic [ref=e11]:
+        - generic [ref=e13]:
+          - link "Demo" [ref=e73] [cursor=pointer]:
+            - /url: /organisation/1/projects
+            - generic [ref=e74]: Demo
+          - generic [ref=e15] [cursor=pointer]:
+            - img [ref=e16]:
+              - img [ref=e18]
+            - img [ref=e20]:
+              - img [ref=e22]
+          - img [ref=e75]
+        - generic [ref=e77]:
+          - link "Demo" [ref=e78] [cursor=pointer]:
+            - /url: /project/1
+            - generic [ref=e79]: Demo
+          - generic [ref=e80] [cursor=pointer]:
+            - img [ref=e81]:
+              - img [ref=e83]
+            - img [ref=e85]:
+              - img [ref=e87]
+    - generic [ref=e24]:
+      - link "6.4k" [ref=e89] [cursor=pointer]:
+        - /url: https://github.com/flagsmith/flagsmith
+        - generic [ref=e27]:
+          - img [ref=e28]
+          - generic [ref=e90]: 6.4k
+      - link "Getting Started" [ref=e30] [cursor=pointer]:
+        - /url: /getting-started
+        - img [ref=e32]
+        - generic [ref=e34]: Getting Started
+      - link "Docs" [ref=e35] [cursor=pointer]:
+        - /url: https://docs.flagsmith.com
+        - img [ref=e37]
+        - generic [ref=e39]: Docs
+      - link "Account" [ref=e40] [cursor=pointer]:
+        - /url: /account
+        - img [ref=e42]
+        - generic [ref=e44]: Account
+  - generic [ref=e92]:
+    - link "Environments" [ref=e93] [cursor=pointer]:
+      - /url: /project/1/environment/YtqitYsco3u7NPTeUCjE6d/features
+      - generic [ref=e94]:
+        - img [ref=e95]:
+          - img [ref=e97]
+        - text: Environments
+    - link "Segments" [ref=e99] [cursor=pointer]:
+      - /url: /project/1/segments
+      - generic [ref=e100]:
+        - img [ref=e101]
+        - text: Segments
+    - link "Audit Log" [ref=e103] [cursor=pointer]:
+      - /url: /project/1/audit-log
+      - generic [ref=e104]:
+        - img [ref=e105]
+        - text: Audit Log
+    - link "Change Requests" [ref=e107] [cursor=pointer]:
+      - /url: /project/1/change-requests
+      - generic [ref=e108]:
+        - img [ref=e109]
+        - text: Change Requests
+    - link "Integrations" [ref=e111] [cursor=pointer]:
+      - /url: /project/1/integrations
+      - generic [ref=e112]:
+        - img [ref=e113]
+        - text: Integrations
+    - link "Compare" [ref=e115] [cursor=pointer]:
+      - /url: /project/1/compare
+      - generic [ref=e116]:
+        - img [ref=e117]:
+          - img [ref=e119]
+        - text: Compare
+    - link "Project Settings" [ref=e121] [cursor=pointer]:
+      - /url: /project/1/settings
+      - generic [ref=e122]:
+        - img [ref=e123]
+        - text: Project Settings
+  - separator [ref=e67]
+  - generic [ref=e132]:
+    - heading "Audit Log Enterprise" [level=4] [ref=e133]:
+      - generic [ref=e134]: Audit Log
+      - link "Enterprise" [ref=e136] [cursor=pointer]:
+        - /url: https://www.flagsmith.com/pricing?utm_source=AUDIT
+        - img [ref=e137]:
+          - img [ref=e139]
+        - text: Enterprise
+    - generic [ref=e142]:
+      - generic [ref=e143]: View and search through a history of all changes made in your Flagsmith organisation.
+      - link "Contact Us" [ref=e145] [cursor=pointer]:
+        - /url: https://www.flagsmith.com/pricing?utm_source=AUDIT

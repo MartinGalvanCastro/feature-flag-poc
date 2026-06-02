@@ -1,0 +1,379 @@
+- generic [ref=e1]:
+  - generic [ref=e4]:
+    - navigation [ref=e7]:
+      - generic [ref=e8]:
+        - link [ref=e9] [cursor=pointer]:
+          - /url: /organisations
+          - img [ref=e10]
+        - generic [ref=e11]:
+          - generic [ref=e13]:
+            - link "Demo" [ref=e81] [cursor=pointer]:
+              - /url: /organisation/1/projects
+              - generic [ref=e82]: Demo
+            - generic [ref=e15] [cursor=pointer]:
+              - img [ref=e16]:
+                - img [ref=e83]
+              - img [ref=e18]:
+                - img [ref=e85]
+            - img [ref=e87]
+          - generic [ref=e89]:
+            - link "Demo" [ref=e90] [cursor=pointer]:
+              - /url: /project/1
+              - generic [ref=e91]: Demo
+            - generic [ref=e92] [cursor=pointer]:
+              - img [ref=e93]:
+                - img [ref=e95]
+              - img [ref=e97]:
+                - img [ref=e99]
+      - generic [ref=e20]:
+        - link "6.4k" [ref=e101] [cursor=pointer]:
+          - /url: https://github.com/flagsmith/flagsmith
+          - generic [ref=e23]:
+            - img [ref=e24]
+            - generic [ref=e102]: 6.4k
+        - link "Getting Started" [ref=e26] [cursor=pointer]:
+          - /url: /getting-started
+          - img [ref=e28]
+          - generic [ref=e30]: Getting Started
+        - link "Docs" [ref=e31] [cursor=pointer]:
+          - /url: https://docs.flagsmith.com
+          - img [ref=e33]
+          - generic [ref=e35]: Docs
+        - link "Account" [ref=e36] [cursor=pointer]:
+          - /url: /account
+          - img [ref=e38]
+          - generic [ref=e40]: Account
+    - generic [ref=e104]:
+      - link "Environments" [ref=e105] [cursor=pointer]:
+        - /url: /project/1/environment/YtqitYsco3u7NPTeUCjE6d/features
+        - generic [ref=e106]:
+          - img [ref=e107]:
+            - img [ref=e109]
+          - text: Environments
+      - link "Segments" [ref=e111] [cursor=pointer]:
+        - /url: /project/1/segments
+        - generic [ref=e112]:
+          - img [ref=e113]
+          - text: Segments
+      - link "Audit Log" [ref=e115] [cursor=pointer]:
+        - /url: /project/1/audit-log
+        - generic [ref=e116]:
+          - img [ref=e117]
+          - text: Audit Log
+      - link "Change Requests" [ref=e119] [cursor=pointer]:
+        - /url: /project/1/change-requests
+        - generic [ref=e120]:
+          - img [ref=e121]
+          - text: Change Requests
+      - link "Integrations" [ref=e123] [cursor=pointer]:
+        - /url: /project/1/integrations
+        - generic [ref=e124]:
+          - img [ref=e125]
+          - text: Integrations
+      - link "Compare" [ref=e127] [cursor=pointer]:
+        - /url: /project/1/compare
+        - generic [ref=e128]:
+          - img [ref=e129]:
+            - img [ref=e131]
+          - text: Compare
+      - link "Project Settings" [ref=e133] [cursor=pointer]:
+        - /url: /project/1/settings
+        - generic [ref=e134]:
+          - img [ref=e135]
+          - text: Project Settings
+    - separator [ref=e59]
+    - generic [ref=e60]:
+      - generic [ref=e62]:
+        - generic [ref=e64]:
+          - generic [ref=e141]:
+            - log [ref=e143]
+            - generic [ref=e144]:
+              - generic [ref=e145]:
+                - generic [ref=e148]: Development
+                - combobox [ref=e150]
+              - img [ref=e153]
+          - generic [ref=e66]:
+            - link "Features" [ref=e155] [cursor=pointer]:
+              - /url: /project/1/environment/YtqitYsco3u7NPTeUCjE6d/features
+              - img [ref=e156]
+              - text: Features
+            - link "Scheduling" [ref=e159] [cursor=pointer]:
+              - /url: /project/1/environment/YtqitYsco3u7NPTeUCjE6d/scheduled-changes/
+              - img [ref=e160]
+              - generic [ref=e162]: Scheduling
+            - link "Change Requests" [ref=e163] [cursor=pointer]:
+              - /url: /project/1/environment/YtqitYsco3u7NPTeUCjE6d/change-requests/
+              - img [ref=e164]
+              - generic [ref=e166]: Change Requests
+            - link "Identities" [ref=e167] [cursor=pointer]:
+              - /url: /project/1/environment/YtqitYsco3u7NPTeUCjE6d/identities
+              - img [ref=e168]
+              - text: Identities
+            - link "SDK Keys" [ref=e171] [cursor=pointer]:
+              - /url: /project/1/environment/YtqitYsco3u7NPTeUCjE6d/sdk-keys
+              - img [ref=e172]
+              - text: SDK Keys
+            - link "Environment Settings" [ref=e175] [cursor=pointer]:
+              - /url: /project/1/environment/YtqitYsco3u7NPTeUCjE6d/settings
+              - img [ref=e176]
+              - text: Environment Settings
+        - generic [ref=e72]:
+          - img [ref=e74]:
+            - img [ref=e178]
+          - text: 2.237.0
+      - generic [ref=e181]:
+        - generic [ref=e183]:
+          - generic [ref=e184] [cursor=pointer]:
+            - generic [ref=e185]: Summary
+            - generic "Expand" [ref=e186]:
+              - img [ref=e187]
+          - generic [ref=e191]:
+            - generic [ref=e192]:
+              - paragraph [ref=e194]: Total features
+              - paragraph [ref=e195]: "4"
+            - generic [ref=e196]:
+              - paragraph [ref=e198]:
+                - text: Features enabled
+                - img [ref=e200] [cursor=pointer]
+              - paragraph [ref=e202]: "2"
+            - generic [ref=e203]:
+              - link "Segment overrides" [ref=e205] [cursor=pointer]:
+                - /url: /project/1/segments
+              - paragraph [ref=e206]: "0"
+            - generic [ref=e207]:
+              - link "Identity overrides" [ref=e209] [cursor=pointer]:
+                - /url: /project/1/environment/YtqitYsco3u7NPTeUCjE6d/identities
+              - paragraph [ref=e210]: "0"
+        - generic [ref=e211]:
+          - generic [ref=e212]:
+            - generic [ref=e213]:
+              - heading "Features" [level=4] [ref=e214]
+              - generic [ref=e217]:
+                - text: View and manage
+                - button "feature flags" [ref=e219] [cursor=pointer]
+                - text: and
+                - button "remote config" [ref=e221] [cursor=pointer]
+                - text: for your selected environment.
+            - button "Create Feature" [ref=e223] [cursor=pointer]
+          - separator [ref=e224]
+        - generic [ref=e228]:
+          - generic [ref=e230]:
+            - generic [ref=e231]:
+              - textbox "Search" [ref=e232]
+              - img [ref=e234]
+            - generic [ref=e236]:
+              - generic [ref=e238] [cursor=pointer]:
+                - generic [ref=e240]: Tags
+                - img [ref=e241]:
+                  - img [ref=e243]
+              - generic [ref=e246] [cursor=pointer]:
+                - generic [ref=e248]: Value
+                - img [ref=e249]:
+                  - img [ref=e251]
+              - generic [ref=e254] [cursor=pointer]:
+                - generic [ref=e256]: Users
+                - img [ref=e257]:
+                  - img [ref=e259]
+              - generic [ref=e262] [cursor=pointer]:
+                - generic [ref=e264]: Groups
+                - img [ref=e265]:
+                  - img [ref=e267]
+              - generic [ref=e270] [cursor=pointer]:
+                - generic [ref=e271]: View
+                - img [ref=e272]:
+                  - img [ref=e274]
+              - generic [ref=e277] [cursor=pointer]:
+                - generic [ref=e278]: Sort
+                - img [ref=e279]:
+                  - img [ref=e281]
+          - generic [ref=e283]:
+            - generic [ref=e285] [cursor=pointer]:
+              - generic [ref=e287]:
+                - generic [ref=e288]:
+                  - generic [ref=e289]: experiment-variant
+                  - button [ref=e290]:
+                    - img [ref=e291]
+                - generic [ref=e295]: Server-side only
+              - generic [ref=e296]:
+                - generic [ref=e298]:
+                  - generic [ref=e299]: "\""
+                  - generic [ref=e300]: A
+                  - generic [ref=e301]: "\""
+                - switch [checked] [ref=e303]
+                - button [ref=e307]:
+                  - generic:
+                    - img
+            - generic [ref=e309] [cursor=pointer]:
+              - generic [ref=e311]:
+                - generic [ref=e312]:
+                  - generic [ref=e313]: friendly-greeting-enabled
+                  - button [ref=e314]:
+                    - img [ref=e315]
+                - generic [ref=e319]: Server-side only
+              - generic [ref=e320]:
+                - generic [ref=e323]: "true"
+                - switch [ref=e325]
+                - button [ref=e329]:
+                  - generic:
+                    - img
+            - generic [ref=e331] [cursor=pointer]:
+              - generic [ref=e333]:
+                - generic [ref=e334]:
+                  - generic [ref=e335]: new-checkout-enabled
+                  - button [ref=e336]:
+                    - img [ref=e337]
+                - generic [ref=e341]: Server-side only
+              - generic [ref=e342]:
+                - generic [ref=e345]: "true"
+                - switch [checked] [ref=e347]
+                - button [ref=e351]:
+                  - generic:
+                    - img
+            - generic [ref=e353] [cursor=pointer]:
+              - generic [ref=e355]:
+                - generic [ref=e356]:
+                  - generic [ref=e357]: risky-feature-enabled
+                  - button [ref=e358]:
+                    - img [ref=e359]
+                - generic [ref=e363]: Server-side only
+              - generic [ref=e364]:
+                - generic [ref=e367]: "false"
+                - switch [ref=e369]
+                - button [ref=e373]:
+                  - generic:
+                    - img
+          - generic [ref=e374]:
+            - generic [ref=e375]: 1-4 of 4
+            - button [disabled]:
+              - generic:
+                - img:
+                  - generic:
+                    - img
+            - button "1" [ref=e377] [cursor=pointer]
+            - button [disabled]:
+              - generic:
+                - img:
+                  - generic:
+                    - img
+          - contentinfo [ref=e378]:
+            - generic [ref=e383] [cursor=pointer]:
+              - img [ref=e385]
+              - text: "JSON data: Features"
+              - img [ref=e388]
+            - generic [ref=e394] [cursor=pointer]:
+              - img [ref=e396]
+              - text: "JSON data: Feature States"
+              - img [ref=e399]
+        - generic [ref=e401]:
+          - generic [ref=e407] [cursor=pointer]:
+            - text: "<> Code example: 1: Installing the SDK"
+            - img [ref=e409]
+          - generic [ref=e416] [cursor=pointer]:
+            - text: "<> Code example: 2: Initialising your project"
+            - img [ref=e418]
+          - generic [ref=e425] [cursor=pointer]:
+            - text: "<> Code example: 3: Providing feature defaults and support offline"
+            - img [ref=e427]
+        - generic [ref=e431]:
+          - generic [ref=e432]:
+            - heading "Try it out" [level=5] [ref=e433]
+            - generic [ref=e434]: Test what values are being returned from the API on this environment
+          - button "Run test" [ref=e436] [cursor=pointer]
+  - dialog [active] [ref=e437]:
+    - document:
+      - generic [ref=e438]:
+        - generic [ref=e439]:
+          - 'heading "Edit Feature: experiment-variant" [level=5] [ref=e440]':
+            - generic [ref=e441]:
+              - generic [ref=e442]: "Edit Feature: experiment-variant"
+              - button [ref=e443] [cursor=pointer]:
+                - img [ref=e444]
+          - img [ref=e446] [cursor=pointer]
+        - separator [ref=e448]
+        - generic [ref=e451]:
+          - generic [ref=e453]:
+            - button "Value" [ref=e454] [cursor=pointer]:
+              - generic [ref=e455]: Value
+            - button "Segment Overrides" [ref=e456] [cursor=pointer]:
+              - generic [ref=e457]: Segment Overrides
+            - button "Identity Overrides" [ref=e458] [cursor=pointer]:
+              - generic [ref=e459]: Identity Overrides
+            - button "Usage" [ref=e460] [cursor=pointer]:
+              - generic [ref=e462]: Usage
+            - button "Health" [ref=e463] [cursor=pointer]:
+              - generic [ref=e464]: Health
+            - button "Settings" [ref=e465] [cursor=pointer]:
+              - generic [ref=e466]: Settings
+          - separator [ref=e467]
+          - generic [ref=e470]:
+            - generic [ref=e472]:
+              - switch [checked] [ref=e473] [cursor=pointer]
+              - generic [ref=e474]: Enabled
+            - generic [ref=e476]:
+              - generic [ref=e479]:
+                - text: Control Value - 50%
+                - img [ref=e480]
+              - generic [ref=e483]:
+                - generic [ref=e484]:
+                  - generic [ref=e485] [cursor=pointer]: .txt
+                  - generic [ref=e486] [cursor=pointer]: .json
+                  - generic [ref=e487] [cursor=pointer]: .xml
+                  - generic [ref=e488] [cursor=pointer]: .toml
+                  - generic [ref=e489] [cursor=pointer]: .yaml
+                  - generic [ref=e490] [cursor=pointer]:
+                    - img [ref=e491]
+                    - text: copy
+                - code [ref=e495]: A
+            - generic [ref=e496]:
+              - generic [ref=e497]:
+                - paragraph [ref=e498]:
+                  - generic [ref=e502] [cursor=pointer]:
+                    - generic [ref=e503]:
+                      - generic [ref=e504]:
+                        - img [ref=e505]
+                        - generic [ref=e507]: NOTE
+                      - generic [ref=e508]:
+                        - text: Changing a Variation Value will affect
+                        - strong [ref=e509]: all environments
+                        - text: ", their weights are specific to this environment. Existing users will see the new variation value if it is changed. These values will only apply when you identify via the SDK."
+                        - link "Check the Docs for more details" [ref=e510]:
+                          - /url: https://docs.flagsmith.com/basic-features/managing-features#multi-variate-flags
+                        - text: .
+                    - img [ref=e512]
+                - generic [ref=e514]:
+                  - generic [ref=e516]:
+                    - generic [ref=e519]:
+                      - text: Variation Value
+                      - img [ref=e520]
+                    - generic [ref=e523]:
+                      - generic [ref=e524]:
+                        - generic [ref=e525] [cursor=pointer]: .txt
+                        - generic [ref=e526] [cursor=pointer]: .json
+                        - generic [ref=e527] [cursor=pointer]: .xml
+                        - generic [ref=e528] [cursor=pointer]: .toml
+                        - generic [ref=e529] [cursor=pointer]: .yaml
+                        - generic [ref=e530] [cursor=pointer]:
+                          - img [ref=e531]
+                          - text: copy
+                      - code [ref=e535]: B
+                  - generic [ref=e537]:
+                    - generic [ref=e541]: Environment Weight %
+                    - textbox "Environment Weight %" [ref=e545]: "50"
+                  - button [ref=e547] [cursor=pointer]:
+                    - img [ref=e548]
+              - button "Add Variation" [ref=e551] [cursor=pointer]
+            - generic [ref=e556] [cursor=pointer]:
+              - img [ref=e558]
+              - text: "JSON data: Feature"
+              - img [ref=e561]
+            - generic [ref=e567] [cursor=pointer]:
+              - img [ref=e569]
+              - text: "JSON data: Feature state"
+              - img [ref=e572]
+            - separator [ref=e574]
+            - generic [ref=e575]:
+              - text: This will update the feature value for the environment
+              - strong [ref=e576]: Development
+            - generic [ref=e577]:
+              - button "Schedule Update" [ref=e578] [cursor=pointer]
+              - button "Update Feature Value" [ref=e580] [cursor=pointer]

@@ -1,0 +1,60 @@
+- generic [ref=e4]:
+  - navigation [ref=e7]:
+    - generic [ref=e8]:
+      - link [ref=e9] [cursor=pointer]:
+        - /url: /organisations
+        - img [ref=e10]
+      - generic [ref=e13]:
+        - link "Demo" [ref=e73] [cursor=pointer]:
+          - /url: /organisation/1/projects
+          - generic [ref=e74]: Demo
+        - generic [ref=e15] [cursor=pointer]:
+          - img [ref=e16]:
+            - img [ref=e18]
+          - img [ref=e20]:
+            - img [ref=e22]
+    - generic [ref=e24]:
+      - link "6.4k" [ref=e75] [cursor=pointer]:
+        - /url: https://github.com/flagsmith/flagsmith
+        - generic [ref=e27]:
+          - img [ref=e28]
+          - generic [ref=e76]: 6.4k
+      - link "Getting Started" [ref=e30] [cursor=pointer]:
+        - /url: /getting-started
+        - img [ref=e32]
+        - generic [ref=e34]: Getting Started
+      - link "Docs" [ref=e35] [cursor=pointer]:
+        - /url: https://docs.flagsmith.com
+        - img [ref=e37]
+        - generic [ref=e39]: Docs
+      - link "Account" [ref=e40] [cursor=pointer]:
+        - /url: /account
+        - img [ref=e42]
+        - generic [ref=e44]: Account
+  - generic [ref=e46]:
+    - link "Projects" [ref=e47] [cursor=pointer]:
+      - /url: /organisation/1/projects
+      - generic [ref=e48]:
+        - img [ref=e49]:
+          - img [ref=e51]
+        - text: Projects
+    - link "Users and Permissions" [ref=e53] [cursor=pointer]:
+      - /url: /organisation/1/permissions
+      - generic [ref=e54]:
+        - img [ref=e55]
+        - text: Users and Permissions
+    - link "Usage" [ref=e57] [cursor=pointer]:
+      - /url: /organisation/1/usage
+      - generic [ref=e58]:
+        - img [ref=e59]:
+          - img [ref=e61]
+        - text: Usage
+    - link "Organisation Settings" [ref=e63] [cursor=pointer]:
+      - /url: /organisation/1/settings
+      - generic [ref=e64]:
+        - img [ref=e65]
+        - text: Organisation Settings
+  - separator [ref=e67]
+  - generic [ref=e70]:
+    - heading "Oops, we can't seem to find this page!" [level=3] [ref=e71]
+    - paragraph [ref=e72]: Please check the URL you are trying to visit and try again.

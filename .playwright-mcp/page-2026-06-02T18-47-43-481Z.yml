@@ -1,0 +1,336 @@
+- generic [ref=e2]:
+  - generic [ref=e5]:
+    - link "Skip to content" [ref=e6] [cursor=pointer]:
+      - /url: "#skip-nav-target-id"
+      - text: Skip to content ↓
+    - generic [ref=e7]:
+      - generic [ref=e9]:
+        - generic [ref=e10]:
+          - link "Home" [ref=e11] [cursor=pointer]:
+            - /url: /
+            - img "Unleash logo" [ref=e12]
+          - list [ref=e26]:
+            - listitem [ref=e27]:
+              - link "Dashboard" [ref=e28] [cursor=pointer]:
+                - /url: /personal
+                - img [ref=e30]
+                - paragraph [ref=e34]: Dashboard
+            - listitem [ref=e35]:
+              - link "Projects" [ref=e36] [cursor=pointer]:
+                - /url: /projects
+                - img [ref=e38]
+                - paragraph [ref=e44]: Projects
+            - listitem [ref=e45]:
+              - link "Search" [ref=e46] [cursor=pointer]:
+                - /url: /search
+                - img [ref=e48]
+                - paragraph [ref=e52]: Search
+            - listitem [ref=e53]:
+              - link "Playground" [ref=e54] [cursor=pointer]:
+                - /url: /playground
+                - img [ref=e56]
+                - paragraph [ref=e60]: Playground
+          - button "Configure" [ref=e62] [cursor=pointer]:
+            - paragraph [ref=e64]: Configure
+            - img [ref=e66]
+          - list [ref=e69]:
+            - listitem [ref=e70]:
+              - link "Admin settings" [ref=e71] [cursor=pointer]:
+                - /url: /admin
+                - img [ref=e73]
+                - paragraph [ref=e77]: Admin settings
+          - generic [ref=e78]:
+            - paragraph [ref=e79]: Recent project
+            - list [ref=e80]:
+              - listitem [ref=e81]:
+                - link "Default" [ref=e82] [cursor=pointer]:
+                  - /url: /projects/default
+                  - img [ref=e84]
+                  - paragraph [ref=e90]: Default
+          - generic [ref=e91]:
+            - paragraph [ref=e92]: Recent flags
+            - list [ref=e93]:
+              - listitem [ref=e94]:
+                - link "friendly-greeting-enabled" [ref=e95] [cursor=pointer]:
+                  - /url: /projects/default/features/friendly-greeting-enabled
+                  - img [ref=e97]
+                  - paragraph [ref=e101]: friendly-greeting-enabled
+              - listitem [ref=e102]:
+                - link "experiment-variant" [ref=e103] [cursor=pointer]:
+                  - /url: /projects/default/features/experiment-variant
+                  - img [ref=e105]
+                  - paragraph [ref=e109]: experiment-variant
+              - listitem [ref=e110]:
+                - link "risky-feature-enabled" [ref=e111] [cursor=pointer]:
+                  - /url: /projects/default/features/risky-feature-enabled
+                  - img [ref=e113]
+                  - paragraph [ref=e117]: risky-feature-enabled
+          - generic [ref=e119]:
+            - generic [ref=e120]:
+              - paragraph [ref=e121]:
+                - generic [ref=e122]: new_releases
+                - text: New in Unleash
+              - list [ref=e123]:
+                - listitem [ref=e124]:
+                  - button "Lifecycle 2.0 Track progress of your feature flags dismiss" [ref=e126] [cursor=pointer]:
+                    - img [ref=e127]
+                    - generic [ref=e130]:
+                      - paragraph [ref=e132]:
+                        - generic [ref=e133]: Lifecycle 2.0
+                      - paragraph [ref=e134]: Track progress of your feature flags
+                    - button "dismiss" [ref=e135]:
+                      - img [ref=e136]
+            - generic [ref=e138] [cursor=pointer]:
+              - generic [ref=e139]: Hide (⌘ + B)
+              - button "Collapse (⌘ + B)" [ref=e140]:
+                - img [ref=e141]
+        - generic [ref=e144]:
+          - banner [ref=e145]:
+            - navigation [ref=e147]:
+              - generic [ref=e148]:
+                - generic [ref=e150]:
+                  - img [ref=e151]
+                  - generic [ref=e153]: Command menu (Ctrl+K)
+                  - textbox "Command menu (Ctrl+K)" [ref=e155]
+                - separator
+                - button "Invite users" [ref=e157] [cursor=pointer]:
+                  - img [ref=e158]
+                - button "Switch to dark theme" [ref=e160] [cursor=pointer]:
+                  - img [ref=e161]
+                - link "Documentation" [ref=e163] [cursor=pointer]:
+                  - /url: https://docs.getunleash.io/
+                  - img [ref=e164]
+                - separator [ref=e167]
+                - button "admin admin" [ref=e169] [cursor=pointer]:
+                  - img "admin" [ref=e171]
+                  - generic [ref=e172]:
+                    - paragraph [ref=e173]: admin
+                    - paragraph
+                  - img [ref=e174]
+          - generic [ref=e176]:
+            - link "Start of main content" [ref=e177] [cursor=pointer]:
+              - /url: "#skip-nav-target-id"
+            - main [ref=e178]:
+              - navigation "Breadcrumbs" [ref=e180]:
+                - list [ref=e181]:
+                  - listitem [ref=e182]:
+                    - link "projects" [ref=e183] [cursor=pointer]:
+                      - /url: /projects
+                      - paragraph [ref=e184]: projects
+                  - listitem [ref=e185]: /
+                  - listitem [ref=e186]:
+                    - link "default" [ref=e187] [cursor=pointer]:
+                      - /url: /projects/default
+                      - paragraph [ref=e188]: default
+                  - listitem [ref=e189]: /
+                  - listitem [ref=e190]:
+                    - paragraph [ref=e191]: experiment-variant
+              - generic [ref=e192]:
+                - generic [ref=e193]:
+                  - generic [ref=e195]:
+                    - heading "experiment-variant" [level=1] [ref=e196]
+                    - button "Copy name (Ctrl+C)" [ref=e197] [cursor=pointer]:
+                      - img [ref=e198]
+                  - generic [ref=e200]:
+                    - tablist "Feature flag tabs" [ref=e204]:
+                      - tab "Overview" [ref=e205] [cursor=pointer]: Overview
+                      - tab "Metrics" [ref=e206] [cursor=pointer]: Metrics
+                      - tab "Settings" [ref=e207] [cursor=pointer]: Settings
+                      - tab "Event log" [selected] [ref=e208] [cursor=pointer]: Event log
+                    - generic [ref=e210]:
+                      - button "Favorite this feature flag" [ref=e211] [cursor=pointer]:
+                        - img [ref=e212]
+                      - generic "Clone" [ref=e214]:
+                        - link "Clone" [ref=e215] [cursor=pointer]:
+                          - /url: /projects/default/features/experiment-variant/copy
+                          - img [ref=e216]
+                      - generic "Archive feature flag" [ref=e218]:
+                        - button "Archive feature flag" [ref=e219] [cursor=pointer]:
+                          - img [ref=e220]
+                      - generic "Toggle stale state" [ref=e222]:
+                        - button "Toggle stale state" [ref=e223] [cursor=pointer]:
+                          - img [ref=e224]
+                - generic [ref=e227]:
+                  - generic [ref=e230]:
+                    - heading "Event log (4)" [level=1] [ref=e232]
+                    - generic [ref=e233]:
+                      - generic [ref=e234] [cursor=pointer]:
+                        - checkbox "Full events" [ref=e237]
+                        - generic [ref=e240]: Full events
+                      - generic "Export" [ref=e242]:
+                        - button "Export" [ref=e243] [cursor=pointer]:
+                          - img [ref=e244]
+                      - generic [ref=e247]:
+                        - img [ref=e248]
+                        - textbox "Search (Ctrl+Shift+K)" [ref=e251]
+                  - list [ref=e254]:
+                    - listitem [ref=e255]:
+                      - generic [ref=e256]:
+                        - term [ref=e257]: "Event id:"
+                        - definition [ref=e258]: "32"
+                        - term [ref=e259]: "Changed at:"
+                        - definition [ref=e260]: 06/02/2026, 12:56:31 PM
+                        - term [ref=e261]: "Event:"
+                        - definition [ref=e262]: feature-environment-disabled
+                        - term [ref=e263]: "Changed by:"
+                        - definition [ref=e264]: admin
+                        - term [ref=e265]: "Project:"
+                        - definition [ref=e266]:
+                          - link "default" [ref=e267] [cursor=pointer]:
+                            - /url: /projects/default
+                        - term [ref=e268]: "Feature:"
+                        - definition [ref=e269]:
+                          - link "experiment-variant" [ref=e270] [cursor=pointer]:
+                            - /url: /projects/default/features/experiment-variant
+                        - term [ref=e271]: "Environment:"
+                        - definition [ref=e272]: development
+                    - listitem [ref=e273]:
+                      - generic [ref=e274]:
+                        - term [ref=e275]: "Event id:"
+                        - definition [ref=e276]: "16"
+                        - term [ref=e277]: "Changed at:"
+                        - definition [ref=e278]: 06/02/2026, 12:42:14 PM
+                        - term [ref=e279]: "Event:"
+                        - definition [ref=e280]: feature-environment-enabled
+                        - term [ref=e281]: "Changed by:"
+                        - definition [ref=e282]: admin
+                        - term [ref=e283]: "Project:"
+                        - definition [ref=e284]:
+                          - link "default" [ref=e285] [cursor=pointer]:
+                            - /url: /projects/default
+                        - term [ref=e286]: "Feature:"
+                        - definition [ref=e287]:
+                          - link "experiment-variant" [ref=e288] [cursor=pointer]:
+                            - /url: /projects/default/features/experiment-variant
+                        - term [ref=e289]: "Environment:"
+                        - definition [ref=e290]: development
+                    - listitem [ref=e291]:
+                      - generic [ref=e292]:
+                        - term [ref=e293]: "Event id:"
+                        - definition [ref=e294]: "15"
+                        - term [ref=e295]: "Changed at:"
+                        - definition [ref=e296]: 06/02/2026, 12:42:14 PM
+                        - term [ref=e297]: "Event:"
+                        - definition [ref=e298]: feature-strategy-add
+                        - term [ref=e299]: "Changed by:"
+                        - definition [ref=e300]: admin
+                        - term [ref=e301]: "Project:"
+                        - definition [ref=e302]:
+                          - link "default" [ref=e303] [cursor=pointer]:
+                            - /url: /projects/default
+                        - term [ref=e304]: "Feature:"
+                        - definition [ref=e305]:
+                          - link "experiment-variant" [ref=e306] [cursor=pointer]:
+                            - /url: /projects/default/features/experiment-variant
+                        - term [ref=e307]: "Environment:"
+                        - definition [ref=e308]: development
+                      - generic [ref=e309]:
+                        - strong [ref=e310]: "Changes:"
+                        - code [ref=e312]:
+                          - generic [ref=e313]: "{ \"id\": \"d48834b0-d8b0-46b1-b86e-e2ad71c82ea8\", \"name\": \"flexibleRollout\", \"title\": null, \"disabled\": false, \"constraints\": [], \"parameters\": { \"groupId\": \"experiment-variant\", \"rollout\": \"100\", \"stickiness\": \"default\" }, \"variants\": [], \"sortOrder\": 0, \"segments\": [] }"
+                    - listitem [ref=e314]:
+                      - generic [ref=e315]:
+                        - term [ref=e316]: "Event id:"
+                        - definition [ref=e317]: "11"
+                        - term [ref=e318]: "Changed at:"
+                        - definition [ref=e319]: 06/02/2026, 12:41:31 PM
+                        - term [ref=e320]: "Event:"
+                        - definition [ref=e321]: feature-created
+                        - term [ref=e322]: "Changed by:"
+                        - definition [ref=e323]: admin
+                        - term [ref=e324]: "Project:"
+                        - definition [ref=e325]:
+                          - link "default" [ref=e326] [cursor=pointer]:
+                            - /url: /projects/default
+                        - term [ref=e327]: "Feature:"
+                        - definition [ref=e328]:
+                          - link "experiment-variant" [ref=e329] [cursor=pointer]:
+                            - /url: /projects/default/features/experiment-variant
+                      - generic [ref=e330]:
+                        - strong [ref=e331]: "Changes:"
+                        - code [ref=e333]:
+                          - generic [ref=e334]: "{ \"name\": \"experiment-variant\", \"description\": null, \"type\": \"experiment\", \"project\": \"default\", \"stale\": false, \"createdAt\": \"2026-06-02T17:41:31.326Z\", \"lastSeenAt\": null, \"impressionData\": false, \"archived\": false }"
+      - contentinfo [ref=e335]:
+        - generic [ref=e336]:
+          - generic "API details" [ref=e338]:
+            - heading "Unleash Open Source 6.10.1" [level=2] [ref=e339]
+            - generic [ref=e340]: "Upgrade available - Latest Enterprise release: 7.0.0"
+            - text: The enterprise ready feature flag service.
+            - text: 398d1316-79a8-4702-9a9b-3afff13e5ded
+          - generic [ref=e342]:
+            - generic "Unleash SDK" [ref=e344]:
+              - heading "Server SDKs" [level=2] [ref=e345]
+              - list [ref=e346]:
+                - listitem [ref=e347]:
+                  - link "Node.js" [ref=e350] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/node
+                - listitem [ref=e351]:
+                  - link "Java" [ref=e354] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/java
+                - listitem [ref=e355]:
+                  - link "Go" [ref=e358] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/go
+                - listitem [ref=e359]:
+                  - link "Rust" [ref=e362] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/rust
+                - listitem [ref=e363]:
+                  - link "Ruby" [ref=e366] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/ruby
+                - listitem [ref=e367]:
+                  - link "Python" [ref=e370] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/python
+                - listitem [ref=e371]:
+                  - link ".NET" [ref=e374] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/dotnet
+                - listitem [ref=e375]:
+                  - link "PHP" [ref=e378] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/php
+                - listitem [ref=e379]:
+                  - link "All SDKs" [ref=e382] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks
+            - generic "Unleash SDK" [ref=e384]:
+              - heading "Frontend SDKs" [level=2] [ref=e385]
+              - list [ref=e386]:
+                - listitem [ref=e387]:
+                  - link "Unleash Proxy" [ref=e390] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/unleash-proxy
+                - listitem [ref=e391]:
+                  - link "JavaScript" [ref=e394] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/javascript-browser
+                - listitem [ref=e395]:
+                  - link "React" [ref=e398] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/react
+                - listitem [ref=e399]:
+                  - link "Next.js" [ref=e402] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/next-js
+                - listitem [ref=e403]:
+                  - link "Vue" [ref=e406] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/vue
+                - listitem [ref=e407]:
+                  - link "iOS" [ref=e410] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/ios-proxy
+                - listitem [ref=e411]:
+                  - link "Android" [ref=e414] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/android-proxy
+                - listitem [ref=e415]:
+                  - link "Flutter" [ref=e418] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/flutter
+            - generic [ref=e420]:
+              - heading "About" [level=2] [ref=e421]
+              - list [ref=e422]:
+                - listitem [ref=e423]:
+                  - link "getunleash.io" [ref=e426] [cursor=pointer]:
+                    - /url: https://www.getunleash.io/
+                - listitem [ref=e427]:
+                  - link "Twitter" [ref=e430] [cursor=pointer]:
+                    - /url: https://twitter.com/getunleash
+                - listitem [ref=e431]:
+                  - link "LinkedIn" [ref=e434] [cursor=pointer]:
+                    - /url: https://www.linkedin.com/company/getunleash
+                - listitem [ref=e435]:
+                  - link "GitHub" [ref=e438] [cursor=pointer]:
+                    - /url: https://github.com/Unleash/unleash
+                - listitem [ref=e439]:
+                  - link "Slack Community" [ref=e442] [cursor=pointer]:
+                    - /url: https://slack.unleash.run
+  - status [ref=e4]: Navigated to Event log (4)

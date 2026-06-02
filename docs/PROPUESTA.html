@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Propuesta — Adopción de Feature Flags</title>
+  <style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  html, body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #1a1a1a; font-size: 11pt; line-height: 1.55; }
+  body { max-width: none; margin: 0; padding: 0; }
+  h1 { font-size: 22pt; margin: 0 0 1em; border-bottom: 2px solid #333; padding-bottom: 0.3em; }
+  h2 { font-size: 16pt; margin: 1.8em 0 0.6em; border-bottom: 1px solid #ccc; padding-bottom: 0.25em; page-break-after: avoid; }
+  h3 { font-size: 13pt; margin: 1.4em 0 0.5em; page-break-after: avoid; }
+  h4 { font-size: 11.5pt; margin: 1.1em 0 0.4em; color: #333; page-break-after: avoid; }
+  p { margin: 0 0 0.7em; }
+  ul, ol { margin: 0 0 0.9em 1.2em; padding: 0; }
+  li { margin: 0.2em 0; }
+  strong { color: #0a0a0a; }
+  code { font-family: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace; font-size: 9.5pt; background: #f3f3f3; padding: 1px 5px; border-radius: 3px; }
+  pre.hljs { background: #f7f7f7; border: 1px solid #e2e2e2; border-radius: 4px; padding: 10px 12px; overflow-x: auto; font-size: 9pt; line-height: 1.45; page-break-inside: avoid; }
+  pre.hljs code { background: transparent; padding: 0; font-size: 9pt; }
+  table { border-collapse: collapse; width: 100%; margin: 0.6em 0 1em; font-size: 10pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #d0d0d0; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; font-weight: 600; }
+  tr:nth-child(even) td { background: #fafafa; }
+  img { max-width: 100%; height: auto; display: block; margin: 0.8em auto; border: 1px solid #d8d8d8; border-radius: 3px; page-break-inside: avoid; }
+  blockquote { border-left: 3px solid #888; margin: 0.8em 0; padding: 0.1em 0.9em; color: #444; }
+  hr { border: 0; border-top: 1px solid #ccc; margin: 1.5em 0; }
+  /* highlight.js tokens */
+  .hljs-comment, .hljs-quote { color: #6a737d; font-style: italic; }
+  .hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #d73a49; }
+  .hljs-string, .hljs-doctag { color: #032f62; }
+  .hljs-title, .hljs-section, .hljs-name { color: #6f42c1; }
+  .hljs-type, .hljs-class .hljs-title { color: #005cc5; }
+  .hljs-number, .hljs-symbol { color: #005cc5; }
+  .hljs-attr, .hljs-attribute { color: #005cc5; }
+  .hljs-meta { color: #6a737d; }
+</style>
+</head>
+<body>
+<h1>Propuesta de Ingeniería — Adopción de Feature Flags</h1>
+<p><em>Elaborado por Martín David Galván Castro</em></p>
+<p><em>Repositorio del POC: <a href="https://github.com/MartinGalvanCastro/feature-flag-poc">https://github.com/MartinGalvanCastro/feature-flag-poc</a></em></p>
+<h2>1. Resumen</h2>
+<p>Hoy en la organización cambiar el comportamiento de un servicio en tiempo de ejecución pasa por <strong>modificar un archivo de properties y reiniciar el servicio</strong>. Esto convierte cualquier ajuste — desde activar una nueva feature, hasta apagarla de emergencia cuando se rompe — en un evento de despliegue. No es una limitación menor: es el techo de nuestra capacidad de operar producción con rapidez y de trabajar sobre código de alta complejidad sin asumir riesgo de regresión cada vez que tocamos algo.</p>
+<p>Esta propuesta plantea <strong>adoptar una plataforma real de feature flags</strong>, definir un <strong>estándar de uso a nivel de código</strong> para que cualquier equipo en la organización lo aplique de forma consistente, y recomienda <strong>Unleash OSS</strong> como punto de partida. Las dos cosas son separables: el estándar de patrones aplica con cualquier proveedor; la elección de proveedor es la decisión de infra. Lo más importante de este documento es la primera parte.</p>
+<h2>2. Por qué feature flags, y por qué ahora</h2>
+<h3>El estado actual</h3>
+<p>Cuando hoy queremos cambiar el comportamiento de un servicio sin tocar código nuevo — apagar una feature problemática, habilitar algo solo para un cliente, hacer un rollout incremental — el único mecanismo disponible es:</p>
+<ol>
+<li>Editar un atributo en un archivo <code>application.properties</code> (o equivalente).</li>
+<li>Crear un PR, esperar revisión.</li>
+<li>Mergear y disparar pipeline de despliegue.</li>
+<li>Esperar a que el servicio se reinicie en todos los environments afectados.</li>
+</ol>
+<p>Esto significa que <strong>la unidad mínima de cambio operacional es un despliegue completo</strong>. Tres consecuencias concretas:</p>
+<ul>
+<li><strong>Cualquier rollback es un release.</strong> Cuando algo se rompe en producción, “apagar la feature nueva” no es una operación de segundos; es un nuevo PR + pipeline + reinicio. El MTTR está acotado por el tiempo de despliegue, no por la velocidad de quien detectó el problema.</li>
+<li><strong>No hay forma segura de probar código nuevo en producción.</strong> La única manera de validar comportamiento real es desplegarlo activado para todos. No existe la opción de habilitarlo para 1% de usuarios.</li>
+<li><strong>El código complejo bajo refactor se vuelve aún más arriesgado.</strong> En servicios donde el blast radius de un cambio es difícil de calcular — exactamente nuestra situación con el trabajo de migración actual — desplegar cambios sin red de seguridad amplifica el riesgo de cada PR. La alternativa hoy es desplegar y rezar, o no desplegar.</li>
+</ul>
+<h3>Qué resuelve un sistema de feature flags</h3>
+<p>Un sistema de feature flags introduce una capa de configuración <strong>dinámica</strong>, externa al ciclo de vida del despliegue. Cada flag es una variable consultable en tiempo de ejecución, controlable desde una UI, y el efecto del cambio se observa en segundos.</p>
+<p>Esto desbloquea tres categorías de cambio que hoy nos cuesta hacer:</p>
+<ol>
+<li><strong>Operación</strong>: apagar funcionalidad sin redeploy (kill switch), rotar comportamiento por tenant/región/plan, habilitar features de emergencia.</li>
+<li><strong>Releases seguros</strong>: rollouts incrementales por porcentaje, dark launches donde el código nuevo coexiste con el viejo y el switcheo es un toggle, validación gradual antes de exponer a todos.</li>
+<li><strong>Experimentación ligera</strong>: bucketing consistente para A/B sencillo, sin necesidad de un motor estadístico propio.</li>
+</ol>
+<p>Los tres se aplican directamente a problemas que tenemos hoy en el servicio bajo refactor.</p>
+<h3>Por qué no basta con “mejoremos el sistema de properties”</h3>
+<p>Una respuesta tentadora sería “agreguemos una UI sobre nuestros properties actuales y hagamos hot-reload del archivo”. El problema es que duplica trabajo que ya está resuelto: una plataforma de feature flags ya trae UI, audit log, control de acceso, polling consistente, bucketing por usuario, segmentación por atributos, y SDKs maduros para cada lenguaje. Construirlo nosotros es una inversión que reemplaza una herramienta gratuita, no que llena un hueco.</p>
+<h2>3. Estándar de uso a nivel de código</h2>
+<p>Esta es la sección más importante del documento. Define <strong>cómo</strong> se consume un flag desde código Java de forma consistente en toda la organización.</p>
+<p>La POC valida tres patrones distintos. <strong>No es uno u otro</strong> — los tres conviven en el mismo codebase y cada uno tiene un caso de uso donde gana claramente. La regla de la organización debe ser: usar <strong>el patrón apropiado para el escenario</strong>, no defaultear al mismo siempre.</p>
+<h3>3.1 El puerto común</h3>
+<p>Independientemente del patrón elegido, todo código consume flags a través de un <strong>puerto único</strong> y un <strong>registro tipado</strong> de los flags existentes:</p>
+<pre class="hljs"><code><span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">FeatureFlags</span> {
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">isEnabled</span><span class="hljs-params">(String key, EvalContext ctx)</span>;
+    String  <span class="hljs-title function_">variant</span><span class="hljs-params">(String key, String defaultValue, EvalContext ctx)</span>;
+    <span class="hljs-keyword">default</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">isEnabled</span><span class="hljs-params">(String key)</span> { <span class="hljs-keyword">return</span> isEnabled(key, EvalContext.anonymous()); }
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-title class_">AppFlag</span> {
+    FRIENDLY_GREETING(<span class="hljs-string">&quot;friendly-greeting-enabled&quot;</span>),
+    NEW_CHECKOUT(<span class="hljs-string">&quot;new-checkout-enabled&quot;</span>),
+    RISKY_FEATURE(<span class="hljs-string">&quot;risky-feature-enabled&quot;</span>),
+    EXPERIMENT_VARIANT(<span class="hljs-string">&quot;experiment-variant&quot;</span>);
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String key;
+    AppFlag(String k) { <span class="hljs-built_in">this</span>.key = k; }
+    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">key</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> key; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">isActive</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> Flags.isEnabled(key); }
+}
+</code></pre>
+<p>El enum es la única fuente de verdad de las claves de flags en código — evita typos, da autocompletado, y permite a un check de CI validar que las claves del código existen en el proveedor. Esto aplica con cualquier proveedor.</p>
+<h3>3.2 Patrón 1 — Enum estático (Togglz-style)</h3>
+<p>El sitio de consumo invoca el flag como una propiedad del enum. <strong>Cero inyección de dependencias</strong> para la consulta. Detrás, un accesor estático resuelve el <code>FeatureFlags</code> real que Spring inicializa al arrancar.</p>
+<p><strong>Cómo se ve en el código:</strong></p>
+<pre class="hljs"><code><span class="hljs-meta">@Service</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">GreetingService</span> {
+    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">greet</span><span class="hljs-params">(String user)</span> {
+        <span class="hljs-keyword">return</span> AppFlag.FRIENDLY_GREETING.isActive()
+                ? <span class="hljs-string">&quot;Hey &quot;</span> + user + <span class="hljs-string">&quot;!&quot;</span>
+                : <span class="hljs-string">&quot;Hello &quot;</span> + user;
+    }
+}
+</code></pre>
+<p>El servicio no inyecta nada relacionado con flags. El contexto del usuario (atributos como <code>plan</code>, <code>country</code>) viaja implícitamente a través de un bean request-scoped que el accesor estático consulta.</p>
+<p><strong>Casos de uso donde gana (siempre desde el lente de un servicio backend):</strong></p>
+<ul>
+<li>Toggle de verbosidad o sampling de logs por endpoint, servicio o ruta concreta.</li>
+<li>Toggle de instrumentación temporal: enviar métricas adicionales mientras se investiga un incidente, sin redeploy para apagarlas después.</li>
+<li>Toggle de campos no críticos en payloads de respuesta: metadata extra de debug, headers de diagnóstico, info de versión que no rompe contrato.</li>
+<li>Toggle de comportamiento por defecto de tooling interno: cadencia de un job batch, tamaño de batch, habilitar/deshabilitar un job programado.</li>
+<li>Toggle de tracing distribuido: activar spans extra en un endpoint problemático sin tocar el código.</li>
+</ul>
+<p><strong>Casos de uso donde pierde:</strong></p>
+<ul>
+<li><strong>Cualquier lógica que se vaya a unit-testear con flags variando.</strong> El accesor estático complica enormemente los mocks. Si necesitas verificar comportamiento con <code>flag=true</code> y con <code>flag=false</code>, este patrón te obliga a manipular estado global entre tests, lo cual es frágil.</li>
+<li><strong>Kill switches y código crítico.</strong> El “hidden dependency” — el hecho de que el constructor del servicio no declara que consulta flags — esconde el comportamiento y dificulta entender el blast radius desde el código.</li>
+<li><strong>Cualquier código donde quieras explicitar que el comportamiento depende de configuración externa.</strong></li>
+</ul>
+<p><strong>Trade-off principal</strong>: ergonomía máxima al costo de testabilidad mínima.</p>
+<h3>3.3 Patrón 2 — Strategy + router</h3>
+<p>El servicio <strong>depende de una interfaz</strong>, no del flag. Una clase router separada es la única que conoce el flag y elige la implementación. El consumidor del servicio nunca aprende que existen flags.</p>
+<p><strong>Cómo se ve en el código:</strong></p>
+<pre class="hljs"><code><span class="hljs-comment">// La interfaz del dominio. Ningún consumer la conoce más allá de esto.</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Checkout</span> {
+    String <span class="hljs-title function_">process</span><span class="hljs-params">(String user)</span>;
+}
+
+<span class="hljs-comment">// Dos implementaciones reales del comportamiento.</span>
+<span class="hljs-meta">@Component(&quot;legacyCheckout&quot;)</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">LegacyCheckout</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Checkout</span> {
+    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">process</span><span class="hljs-params">(String user)</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;legacy checkout for &quot;</span> + user; }
+}
+
+<span class="hljs-meta">@Component(&quot;newCheckout&quot;)</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">NewCheckout</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Checkout</span> {
+    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">process</span><span class="hljs-params">(String user)</span> { <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;new checkout v2 for &quot;</span> + user; }
+}
+
+<span class="hljs-comment">// El ÚNICO sitio del codebase que conoce el flag. Implementa la misma interfaz.</span>
+<span class="hljs-meta">@Primary</span>
+<span class="hljs-meta">@Component</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">CheckoutRouter</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">Checkout</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Checkout legacy;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Checkout newCheckout;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-title function_">CheckoutRouter</span><span class="hljs-params">(
+            <span class="hljs-meta">@Qualifier(&quot;legacyCheckout&quot;)</span> Checkout legacy,
+            <span class="hljs-meta">@Qualifier(&quot;newCheckout&quot;)</span> Checkout newCheckout)</span> {
+        <span class="hljs-built_in">this</span>.legacy = legacy;
+        <span class="hljs-built_in">this</span>.newCheckout = newCheckout;
+    }
+
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">process</span><span class="hljs-params">(String user)</span> {
+        <span class="hljs-type">Checkout</span> <span class="hljs-variable">target</span> <span class="hljs-operator">=</span> AppFlag.NEW_CHECKOUT.isActive() ? newCheckout : legacy;
+        <span class="hljs-keyword">return</span> target.process(user);
+    }
+}
+
+<span class="hljs-comment">// El servicio consumidor depende de Checkout, no de FeatureFlags. Limpio.</span>
+<span class="hljs-meta">@Service</span>
+<span class="hljs-meta">@RequiredArgsConstructor</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">CheckoutService</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Checkout checkout;  <span class="hljs-comment">// Spring inyecta el @Primary, o sea el router</span>
+    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">process</span><span class="hljs-params">(String user)</span> { <span class="hljs-keyword">return</span> checkout.process(user); }
+}
+</code></pre>
+<p><strong>Casos de uso donde gana:</strong></p>
+<ul>
+<li><strong>Dark launches de comportamiento significativo</strong>: un nuevo procesador de pagos coexistiendo con el viejo, un motor de pricing v2 al lado del v1, un nuevo cliente HTTP/SDK reemplazando una integración legacy.</li>
+<li><strong>Migraciones de implementación</strong> donde quieres mantener ambas vías activas hasta validar la nueva con confianza.</li>
+<li><strong>Refactors grandes donde la nueva implementación es no trivial</strong> y querés poder switchearla por usuario / tenant / porcentaje.</li>
+<li>Escenarios donde la limpieza del retiro del flag importa: cuando llegue el momento de borrar el flag, eliminás el router y la implementación vieja en un solo PR, sin que el resto del código se entere.</li>
+</ul>
+<p><strong>Casos de uso donde pierde:</strong></p>
+<ul>
+<li><strong>Cambios triviales de 1-2 líneas.</strong> Crear una interfaz + dos implementaciones + un router para un cambio cosmético es ceremonia injustificada.</li>
+<li><strong>Flags que combinan varias decisiones</strong>: si un mismo flag controla cinco branches distintos dispersos en código, el patrón no aplica directamente — necesitarías cinco interfaces.</li>
+<li><strong>Kill switches simples</strong> donde no hay una “implementación alternativa”, solo un “no hacer la cosa nueva”.</li>
+</ul>
+<p><strong>Trade-off principal</strong>: el código consumidor queda totalmente limpio (no conoce flags) al costo de más tipos y boilerplate. Vale la pena cuando el comportamiento gateado es de tamaño no trivial.</p>
+<h3>3.4 Patrón 3 — Inyección clásica (default)</h3>
+<p>El servicio <strong>inyecta <code>FeatureFlags</code></strong> por constructor y consulta el flag explícitamente. Construye el <code>EvalContext</code> cuando necesita pasar atributos del usuario para targeting.</p>
+<p><strong>Cómo se ve en el código:</strong></p>
+<pre class="hljs"><code><span class="hljs-meta">@Service</span>
+<span class="hljs-meta">@RequiredArgsConstructor</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">RiskyFeatureService</span> {
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> FeatureFlags flags;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> UserRepository users;
+
+    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">execute</span><span class="hljs-params">(String userId)</span> {
+        <span class="hljs-type">User</span> <span class="hljs-variable">user</span> <span class="hljs-operator">=</span> users.findById(userId).orElseThrow();
+        <span class="hljs-keyword">if</span> (flags.isEnabled(AppFlag.RISKY_FEATURE.key(), EvalContext.fromUser(user))) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">RiskyFeatureBrokenException</span>();   <span class="hljs-comment">// kill switch dispara</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;safe fallback response for &quot;</span> + userId;
+    }
+}
+</code></pre>
+<p><strong>Casos de uso donde gana — y este es el default que debe usarse cuando no hay razón clara para los otros dos:</strong></p>
+<ul>
+<li><strong>Kill switches operacionales</strong> — el caso canónico de feature flags. El servicio explícitamente verifica si debe ejecutar la nueva ruta. Si algo falla, alguien apaga el flag desde la UI y la app cae instantáneamente al path seguro.</li>
+<li><strong>Targeting por atributos del usuario</strong>: “habilitar para <code>plan=enterprise</code>”, “habilitar solo para usuarios de Argentina”, “habilitar para el 5% de la base”.</li>
+<li><strong>Rollouts incrementales por porcentaje</strong> — el SDK del proveedor hace el bucketing consistente; tu servicio solo consulta.</li>
+<li><strong>Entitlements operacionales temporales</strong> (no entitlements de modelo de dominio, que pertenecen al sistema de auth).</li>
+<li><strong>Cualquier código que se vaya a testear con varios estados de flag</strong>: con DI mockeas trivialmente.</li>
+<li><strong>Experimentos A/B simples</strong> — el servicio inyecta <code>FeatureFlags</code> y consulta <code>variant(...)</code>.</li>
+</ul>
+<p><strong>Casos de uso donde pierde:</strong></p>
+<ul>
+<li>Cuando el cambio es totalmente cosmético y no necesitás testear contra el flag (usá Patrón 1).</li>
+<li>Cuando la decisión es “cuál de dos implementaciones grandes corre” (usá Patrón 2).</li>
+</ul>
+<p><strong>Trade-off principal</strong>: máxima testabilidad y explicitud, al costo de una inyección adicional. La explicitud es una virtud aquí: el constructor declara que el servicio depende de configuración externa.</p>
+<h3>3.5 Matriz: qué patrón para qué caso de uso</h3>
+<table>
+<thead>
+<tr>
+<th>Caso de uso</th>
+<th>Patrón recomendado</th>
+<th>Razón</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kill switch (apagar feature rota en producción)</td>
+<td>3</td>
+<td>Debe ser explícito y testeable; el sitio de consulta es crítico</td>
+</tr>
+<tr>
+<td>Rollout gradual por porcentaje</td>
+<td>3</td>
+<td>El SDK hace el bucketing; el servicio inyecta y consulta</td>
+</tr>
+<tr>
+<td>Targeting por atributos (plan, región, tenant)</td>
+<td>3</td>
+<td>Necesitás pasar el <code>EvalContext</code> con el usuario</td>
+</tr>
+<tr>
+<td>Dark launch con implementación alternativa real</td>
+<td>2</td>
+<td>El router aísla el flag; el servicio no lo conoce</td>
+</tr>
+<tr>
+<td>Migración de cliente/SDK/integración legacy → nuevo</td>
+<td>2</td>
+<td>Dos implementaciones de la misma interfaz; switcheable</td>
+</tr>
+<tr>
+<td>Toggle de verbosidad / sampling de logs por endpoint</td>
+<td>1</td>
+<td>Operacional, no en hot path de negocio</td>
+</tr>
+<tr>
+<td>Toggle de instrumentación temporal (métricas extra, spans de tracing)</td>
+<td>1</td>
+<td>Operacional, sin lógica de negocio que testear</td>
+</tr>
+<tr>
+<td>Habilitar/deshabilitar un job batch o cambiarle su cadencia</td>
+<td>1</td>
+<td>Operacional, no requiere testear con el flag variando</td>
+</tr>
+<tr>
+<td>Toggle de campos no críticos en payloads de response (metadata de debug, etc.)</td>
+<td>1</td>
+<td>Cambio inocuo del contrato, no testeado contra el flag</td>
+</tr>
+<tr>
+<td>Entitlement de plan (función premium / free)</td>
+<td>3</td>
+<td>Necesitás contexto del usuario, debes testearlo</td>
+</tr>
+<tr>
+<td>Experimentación A/B simple (control vs treatment)</td>
+<td>3</td>
+<td>Consulta <code>variant(...)</code> con el <code>EvalContext</code></td>
+</tr>
+<tr>
+<td>Refactor de un módulo entero con nueva implementación</td>
+<td>2</td>
+<td>El uso clásico del strategy + router</td>
+</tr>
+</tbody>
+</table>
+<h3>3.6 Convenciones operativas que aplican a los tres patrones</h3>
+<ul>
+<li><strong>Naming</strong>: kebab-case, descriptivo. Patrón sugerido <code>&lt;area&gt;-&lt;feature&gt;-enabled</code> para booleanos, <code>&lt;area&gt;-&lt;feature&gt;-variant</code> para variantes. Ejemplos: <code>checkout-v2-enabled</code>, <code>pricing-rollout-percentage</code>, <code>onboarding-flow-variant</code>.</li>
+<li><strong>Registro tipado obligatorio</strong>: el enum <code>AppFlag</code> (o equivalente por servicio) es la única fuente de verdad. Cualquier consulta a un flag pasa por una constante del enum, nunca por un literal de string.</li>
+<li><strong>Default seguro</strong>: cada flag debe documentar qué pasa cuando el proveedor está caído o el flag no existe todavía. Para kill switches el default es <code>false</code> (la nueva ruta no se ejecuta, la app cae al path estable). Para releases el default también es <code>false</code>. La regla: <strong>el default debe dejar el servicio en su estado más conservador</strong>.</li>
+<li><strong>Comportamiento ante caída del proveedor</strong>: la app <strong>debe arrancar y operar</strong> con defaults seguros si el proveedor está caído al boot. Esto se logra usando polling asíncrono del SDK (validado en la POC). No usar <code>synchronousFetchOnInitialisation</code> o equivalentes que bloqueen el arranque.</li>
+<li><strong>Ciclo de vida</strong>: cada flag se crea con una fecha de revisión en la descripción del flag dentro del proveedor. Revisión periódica (mensual o trimestral según volumen) para eliminar flags muertos. Un flag estable en el mismo estado durante mucho tiempo es candidato a borrarse y hardcodear la decisión.</li>
+</ul>
+<h2>4. Plataformas evaluadas</h2>
+<p>Se evaluaron <strong>dos alternativas OSS auto-hospedadas</strong>: Unleash y Flagsmith. Ambas funcionan; ambas cubren los requisitos. La elección entre las dos es secundaria comparada con el estándar de la sección 3.</p>
+<h3>4.1 Unleash</h3>
+<p>Plataforma OSS escrita en Node, respaldada por Bakken &amp; Bæck. SDK Java de los más maduros del mercado entre opciones OSS y de pago. Las credenciales de admin vienen baked en la imagen (<code>admin</code> / <code>unleash4all</code>) y el SDK token se pre-aprovisiona vía env var del compose, lo que reduce el setup inicial a un <code>docker compose up</code>.</p>
+<p><img src="images/unleash-03-features-list.png" alt="Unleash — lista de features con tipos semánticos"></p>
+<p>Cada flag tiene <strong>estrategias</strong> por environment. La estrategia default (<code>flexibleRollout</code>) cubre los casos comunes: porcentaje de rollout, stickiness, y constraints sobre el evaluation context. Las constraints se aplican inline a la estrategia y consultan los atributos del request — en nuestra POC, <code>plan</code> y <code>country</code>.</p>
+<p><img src="images/unleash-06-experiment-strategy.png" alt="Unleash — flag con strategy expandida y constraints"></p>
+<p><strong>Diferencias OSS vs Pro/Enterprise</strong> (lo que el OSS no tiene):</p>
+<ul>
+<li>SSO (SAML, OIDC)</li>
+<li>RBAC granular con roles custom</li>
+<li>Proyectos múltiples con aislamiento (el OSS sólo soporta un proyecto efectivo)</li>
+<li>Change requests con aprobaciones</li>
+<li>Audit log avanzado y retención extendida</li>
+<li>Edge accelerator (cache distribuida de baja latencia)</li>
+<li>Compliance certificada (SOC 2) y soporte oficial con SLA</li>
+</ul>
+<h3>4.2 Flagsmith</h3>
+<p>Plataforma OSS escrita en Django + React, respaldada por Bullet Train Ltd. Foco en segmentación rica por traits de usuario y en remote config (no solo booleanos). Requiere registro manual del primer admin en la UI; no trae credenciales por defecto ni env var para pre-aprovisionarlas.</p>
+<p><img src="images/flagsmith-03-features-list.png" alt="Flagsmith — lista de features con summary cards"></p>
+<p>Flagsmith modela las variantes como un tipo separado de feature (“Multivariate”), con un valor de control y variantes adicionales con pesos. La segmentación se gestiona a nivel de proyecto como reglas reutilizables, y se aplican a features mediante segment overrides.</p>
+<p><img src="images/flagsmith-05-multivariate-detail.png" alt="Flagsmith — feature multivariate con control + variantes"></p>
+<p><strong>Diferencias OSS vs Enterprise</strong> (lo que el OSS no tiene):</p>
+<ul>
+<li>SSO (SAML, OIDC, LDAP)</li>
+<li>RBAC granular con roles custom</li>
+<li>Change requests con aprobaciones</li>
+<li>Real-time updates vía Server-Sent Events (el OSS usa polling)</li>
+<li>Multi-region deployments</li>
+<li>Compliance certificada (SOC 2, HIPAA, ISO 27001) y soporte oficial</li>
+</ul>
+<h3>4.3 Otras alternativas, mencionadas no evaluadas</h3>
+<ul>
+<li><strong>Statsig</strong>: feature flags + experimentación con motor estadístico nativo. SDK Java maduro + OpenFeature provider oficial. Self-hosting limitado al data plane; control plane es SaaS. Free tier generoso, pago por evaluaciones/MAU.</li>
+<li><strong>AWS AppConfig</strong>: configuración dinámica de AWS. Cubre flags simples; carece de variants ricos y UI orientada a no técnicos. SDK vía AWS SDK + OpenFeature community provider. Pay-per-use, muy bajo costo.</li>
+<li><strong>Datadog Feature Flags</strong>: integrado al stack de observabilidad de Datadog. SDK Java + OpenFeature provider oficial. Pricing como addon del plan Datadog existente. <strong>Ya hay una prueba corriendo con Datadog Feature Flags en otro equipo de la organización</strong> — vale la pena recoger ese feedback antes de descartarlos como opción.</li>
+</ul>
+<h2>5. Recomendación</h2>
+<p><strong>Proveedor recomendado para iniciar el roll-out interno</strong>: <strong>Unleash OSS</strong>.</p>
+<p>Razones:</p>
+<ul>
+<li><strong>SDK Java más maduro</strong> entre las opciones evaluadas. Cadencia de releases frecuente, soporte robusto de variantes y constraints, mapeo natural al <code>EvalContext</code> que adoptamos en el estándar.</li>
+<li><strong>Menor fricción de setup</strong>: el SDK token pre-aprovisionable y las credenciales de admin baked permiten que un developer levante el stack y consulte flags sin pasos manuales fuera del compose.</li>
+<li><strong>Tipos semánticos de flag</strong> (release, kill-switch, experiment, etc.) que aunque son metadata, ayudan a comunicar intent al equipo y filtrar dashboards cuando la cantidad de flags crece.</li>
+<li><strong>Constraints inline + segments reutilizables</strong>: cubre el caso de targeting puntual y la regla compartida sin obligar a entender la diferencia desde el primer día.</li>
+</ul>
+<p>Flagsmith no es una mala elección — gana en UX orientada a operadores no técnicos y en la separación explícita de client-side/server-side keys. Pero en nuestro contexto (equipo de ingeniería como primer consumidor, foco en consistencia del SDK Java, deseo de menor ceremonia operativa), Unleash es mejor encaje.</p>
+<p><strong>Recomendación de patrones</strong>: los tres descritos en la sección 3 son los patrones permitidos a nivel de organización. La matriz de la sección 3.5 es la guía de cuándo usar cada uno.</p>
+<h2>6. Decisión solicitada</h2>
+<ol>
+<li><strong>Adoptar el estándar de uso de la sección 3</strong> como guía para los equipos de la organización al integrar feature flags.</li>
+<li><strong>Adoptar Unleash OSS</strong> como proveedor inicial para implementar el estándar.</li>
+<li><strong>Designar owners</strong>:
+<ul>
+<li>Owner del <strong>estándar</strong> (sección 3): quién mantiene la guía y resuelve dudas de patrones / naming / lifecycle.</li>
+<li>Owner de la <strong>infraestructura del proveedor</strong>: quién opera Unleash y su backing store.</li>
+</ul>
+</li>
+<li><strong>Confirmar stakeholders</strong> que deben revisar y firmar este documento.</li>
+</ol>
+<p>El plan de implementación, cronograma, decisiones de despliegue (entorno, multi-AZ, backups, integración con CI/CD) quedan fuera del scope de este documento y se definen una vez aprobada la propuesta.</p>
+<h2>Apéndice — Código de referencia</h2>
+<p>Repositorio de la POC: <a href="https://github.com/MartinGalvanCastro/feature-flag-poc">https://github.com/MartinGalvanCastro/feature-flag-poc</a>.</p>
+<p>Archivos clave de cada patrón:</p>
+<ul>
+<li>Patrón 1 (enum estático): <code>src/main/java/com/khz/featureflagpoc/service/GreetingService.java</code> + <code>flags/Flags.java</code> + <code>flags/AppFlag.java</code></li>
+<li>Patrón 2 (strategy + router): <code>src/main/java/com/khz/featureflagpoc/service/CheckoutRouter.java</code> + <code>service/CheckoutService.java</code> + <code>service/checkout/*</code></li>
+<li>Patrón 3 (inyección clásica): <code>src/main/java/com/khz/featureflagpoc/service/RiskyFeatureService.java</code> + <code>service/ExperimentService.java</code></li>
+<li>Puerto compartido: <code>src/main/java/com/khz/featureflagpoc/flags/FeatureFlags.java</code> + <code>flags/EvalContext.java</code></li>
+<li>Adapters por proveedor: <code>src/main/java/com/khz/featureflagpoc/flags/unleash/UnleashAdapter.java</code> + <code>flags/flagsmith/FlagsmithAdapter.java</code></li>
+</ul>
+<p>Documentación de usuario de la POC: <code>README.md</code> en la raíz del repositorio.</p>
+
+</body>
+</html>

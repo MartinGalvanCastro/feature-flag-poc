@@ -1,0 +1,417 @@
+- generic [ref=e2]:
+  - generic [ref=e5]:
+    - link "Skip to content" [ref=e6] [cursor=pointer]:
+      - /url: "#skip-nav-target-id"
+      - text: Skip to content ↓
+    - generic [ref=e7]:
+      - generic [ref=e9]:
+        - generic [ref=e10]:
+          - link "Home" [ref=e11] [cursor=pointer]:
+            - /url: /
+            - img "Unleash logo" [ref=e12]
+          - list [ref=e26]:
+            - listitem [ref=e27]:
+              - link "Dashboard" [ref=e28] [cursor=pointer]:
+                - /url: /personal
+                - img [ref=e30]
+                - paragraph [ref=e34]: Dashboard
+            - listitem [ref=e35]:
+              - link "Projects" [ref=e36] [cursor=pointer]:
+                - /url: /projects
+                - img [ref=e38]
+                - paragraph [ref=e44]: Projects
+            - listitem [ref=e45]:
+              - link "Search" [ref=e46] [cursor=pointer]:
+                - /url: /search
+                - img [ref=e48]
+                - paragraph [ref=e52]: Search
+            - listitem [ref=e53]:
+              - link "Playground" [ref=e54] [cursor=pointer]:
+                - /url: /playground
+                - img [ref=e56]
+                - paragraph [ref=e60]: Playground
+          - button "Configure" [ref=e62] [cursor=pointer]:
+            - paragraph [ref=e64]: Configure
+            - img [ref=e66]
+          - list [ref=e69]:
+            - listitem [ref=e70]:
+              - link "Admin settings" [ref=e71] [cursor=pointer]:
+                - /url: /admin
+                - img [ref=e73]
+                - paragraph [ref=e77]: Admin settings
+          - generic [ref=e78]:
+            - paragraph [ref=e79]: Recent project
+            - list [ref=e80]:
+              - listitem [ref=e81]:
+                - link "Default" [ref=e82] [cursor=pointer]:
+                  - /url: /projects/default
+                  - img [ref=e84]
+                  - paragraph [ref=e90]: Default
+          - generic [ref=e91]:
+            - paragraph [ref=e92]: Recent flags
+            - list [ref=e93]:
+              - listitem [ref=e94]:
+                - link "friendly-greeting-enabled" [ref=e95] [cursor=pointer]:
+                  - /url: /projects/default/features/friendly-greeting-enabled
+                  - img [ref=e97]
+                  - paragraph [ref=e101]: friendly-greeting-enabled
+              - listitem [ref=e102]:
+                - link "experiment-variant" [ref=e103] [cursor=pointer]:
+                  - /url: /projects/default/features/experiment-variant
+                  - img [ref=e105]
+                  - paragraph [ref=e109]: experiment-variant
+              - listitem [ref=e110]:
+                - link "risky-feature-enabled" [ref=e111] [cursor=pointer]:
+                  - /url: /projects/default/features/risky-feature-enabled
+                  - img [ref=e113]
+                  - paragraph [ref=e117]: risky-feature-enabled
+          - generic [ref=e119]:
+            - generic [ref=e120]:
+              - paragraph [ref=e121]:
+                - generic [ref=e122]: new_releases
+                - text: New in Unleash
+              - list [ref=e123]:
+                - listitem [ref=e124]:
+                  - button "Lifecycle 2.0 Track progress of your feature flags dismiss" [ref=e126] [cursor=pointer]:
+                    - img [ref=e127]
+                    - generic [ref=e130]:
+                      - paragraph [ref=e132]:
+                        - generic [ref=e133]: Lifecycle 2.0
+                      - paragraph [ref=e134]: Track progress of your feature flags
+                    - button "dismiss" [ref=e135]:
+                      - img [ref=e136]
+            - generic [ref=e138] [cursor=pointer]:
+              - generic [ref=e139]: Hide (⌘ + B)
+              - button "Collapse (⌘ + B)" [ref=e140]:
+                - img [ref=e141]
+        - generic [ref=e144]:
+          - banner [ref=e145]:
+            - navigation [ref=e147]:
+              - generic [ref=e148]:
+                - generic [ref=e150]:
+                  - img [ref=e151]
+                  - generic [ref=e153]: Command menu (Ctrl+K)
+                  - textbox "Command menu (Ctrl+K)" [ref=e155]
+                - separator
+                - button "Invite users" [ref=e157] [cursor=pointer]:
+                  - img [ref=e158]
+                - button "Switch to dark theme" [ref=e160] [cursor=pointer]:
+                  - img [ref=e161]
+                - link "Documentation" [ref=e163] [cursor=pointer]:
+                  - /url: https://docs.getunleash.io/
+                  - img [ref=e164]
+                - separator [ref=e167]
+                - button "admin admin" [ref=e169] [cursor=pointer]:
+                  - img "admin" [ref=e171]
+                  - generic [ref=e172]:
+                    - paragraph [ref=e173]: admin
+                    - paragraph
+                  - img [ref=e174]
+          - generic [ref=e176]:
+            - link "Start of main content" [ref=e177] [cursor=pointer]:
+              - /url: "#skip-nav-target-id"
+            - main [ref=e178]:
+              - navigation "Breadcrumbs" [ref=e180]:
+                - list [ref=e181]:
+                  - listitem [ref=e182]:
+                    - link "projects" [ref=e183] [cursor=pointer]:
+                      - /url: /projects
+                      - paragraph [ref=e184]: projects
+                  - listitem [ref=e185]: /
+                  - listitem [ref=e186]:
+                    - link "default" [ref=e187] [cursor=pointer]:
+                      - /url: /projects/default
+                      - paragraph [ref=e188]: default
+                  - listitem [ref=e189]: /
+                  - listitem [ref=e190]:
+                    - paragraph [ref=e191]: api-access
+              - generic [ref=e192]:
+                - generic [ref=e193]:
+                  - generic [ref=e195]:
+                    - generic [ref=e196]:
+                      - button "Add to favorites" [ref=e197] [cursor=pointer]:
+                        - img [ref=e198]
+                      - heading "Default" [level=1] [ref=e200]:
+                        - generic [ref=e201]: Default
+                    - button "Project status" [ref=e203] [cursor=pointer]:
+                      - img [ref=e205]
+                      - text: Project status
+                  - tablist [ref=e212]:
+                    - tab "Overview" [selected] [ref=e213] [cursor=pointer]: Overview
+                    - tab "Applications" [ref=e214] [cursor=pointer]: Applications
+                    - tab "Event log" [ref=e215] [cursor=pointer]: Event log
+                    - tab "Settings" [ref=e216] [cursor=pointer]: Settings
+                - generic [ref=e223]:
+                  - generic [ref=e227]:
+                    - heading "Feature flags (4)" [level=1] [ref=e229]
+                    - generic [ref=e230]:
+                      - generic [ref=e232]:
+                        - img [ref=e233]
+                        - textbox "Search and Filter (Ctrl+Shift+K)" [ref=e236]
+                      - button "Select columns" [ref=e238] [cursor=pointer]:
+                        - img [ref=e239]
+                      - separator [ref=e241]
+                      - button "Export all project flags" [ref=e242] [cursor=pointer]:
+                        - img [ref=e243]
+                      - button "New feature flag" [ref=e245] [cursor=pointer]: New feature flag
+                  - generic [ref=e247]:
+                    - generic [ref=e248]:
+                      - button "Filter" [ref=e251] [cursor=pointer]:
+                        - img [ref=e253]
+                        - text: Filter
+                      - generic "Import" [ref=e256]:
+                        - button "Import" [ref=e257] [cursor=pointer]:
+                          - img [ref=e258]
+                    - table [ref=e261]:
+                      - rowgroup [ref=e262]:
+                        - row "Unpin favorite features from the top Name Created By Last seen Lifecycle development production" [ref=e263]:
+                          - columnheader [ref=e264]:
+                            - generic "Select all rows" [ref=e267] [cursor=pointer]:
+                              - checkbox [ref=e268]
+                              - img [ref=e269]
+                          - columnheader "Unpin favorite features from the top" [ref=e271]:
+                            - button "Unpin favorite features from the top" [ref=e273] [cursor=pointer]:
+                              - img [ref=e274]
+                          - columnheader "Name" [ref=e276]:
+                            - button "Name" [ref=e277] [cursor=pointer]:
+                              - generic [ref=e279]: Name
+                          - columnheader "Created" [ref=e280]:
+                            - button "Created" [ref=e281] [cursor=pointer]:
+                              - generic [ref=e282]:
+                                - generic [ref=e283]: Created
+                                - img [ref=e284]
+                          - columnheader "By" [ref=e286]:
+                            - generic [ref=e287]: By
+                          - columnheader "Last seen" [ref=e288]:
+                            - button "Last seen" [ref=e289] [cursor=pointer]:
+                              - generic [ref=e291]: Last seen
+                          - columnheader "Lifecycle" [ref=e292]:
+                            - generic [ref=e293]: Lifecycle
+                          - columnheader "development" [ref=e294]:
+                            - button "development" [ref=e295] [cursor=pointer]:
+                              - generic [ref=e297]: development
+                          - columnheader "production" [ref=e298]:
+                            - button "production" [ref=e299] [cursor=pointer]:
+                              - generic [ref=e301]: production
+                          - columnheader [ref=e302]
+                      - rowgroup [ref=e303]:
+                        - row "add experiment flag to filter experiment-variant 06/02/2026 Show only flags created by admin admin development production" [ref=e304]:
+                          - cell [ref=e305]:
+                            - generic "Select row" [ref=e307] [cursor=pointer]:
+                              - checkbox [ref=e308]
+                              - img [ref=e309]
+                          - cell [ref=e311]:
+                            - button [ref=e313] [cursor=pointer]:
+                              - img [ref=e314]
+                          - cell "add experiment flag to filter experiment-variant" [ref=e316]:
+                            - generic [ref=e318]:
+                              - button "add experiment flag to filter" [ref=e319] [cursor=pointer]:
+                                - img [ref=e320]
+                              - link "experiment-variant" [ref=e323] [cursor=pointer]:
+                                - /url: /projects/default/features/experiment-variant
+                                - generic [ref=e324]: experiment-variant
+                          - cell "06/02/2026" [ref=e325]:
+                            - generic [ref=e327]: 06/02/2026
+                          - cell "Show only flags created by admin admin" [ref=e328]:
+                            - button "Show only flags created by admin admin" [ref=e330] [cursor=pointer]:
+                              - generic [ref=e332]: Show only flags created by admin
+                              - img "admin" [ref=e334]
+                          - cell [ref=e335]:
+                            - img [ref=e339]
+                          - cell [ref=e341]:
+                            - generic [ref=e343]:
+                              - img [ref=e345]
+                              - paragraph
+                          - cell "development" [ref=e349]:
+                            - checkbox "development" [ref=e355] [cursor=pointer]
+                          - cell "production" [ref=e358]:
+                            - checkbox "production" [ref=e364] [cursor=pointer]
+                          - cell [ref=e367]:
+                            - button "Feature flag actions" [ref=e369] [cursor=pointer]:
+                              - img [ref=e370]
+                        - row "add release flag to filter new-checkout-enabled 06/02/2026 Show only flags created by admin admin development production" [ref=e372]:
+                          - cell [ref=e373]:
+                            - generic "Select row" [ref=e375] [cursor=pointer]:
+                              - checkbox [ref=e376]
+                              - img [ref=e377]
+                          - cell [ref=e379]:
+                            - button [ref=e381] [cursor=pointer]:
+                              - img [ref=e382]
+                          - cell "add release flag to filter new-checkout-enabled" [ref=e384]:
+                            - generic [ref=e386]:
+                              - button "add release flag to filter" [ref=e387] [cursor=pointer]:
+                                - img [ref=e388]
+                              - link "new-checkout-enabled" [ref=e391] [cursor=pointer]:
+                                - /url: /projects/default/features/new-checkout-enabled
+                                - generic [ref=e392]: new-checkout-enabled
+                          - cell "06/02/2026" [ref=e393]:
+                            - generic [ref=e395]: 06/02/2026
+                          - cell "Show only flags created by admin admin" [ref=e396]:
+                            - button "Show only flags created by admin admin" [ref=e398] [cursor=pointer]:
+                              - generic [ref=e400]: Show only flags created by admin
+                              - img "admin" [ref=e402]
+                          - cell [ref=e403]:
+                            - img [ref=e407]
+                          - cell [ref=e409]:
+                            - generic [ref=e411]:
+                              - img [ref=e413]
+                              - paragraph
+                          - cell "development" [ref=e417]:
+                            - checkbox "development" [checked] [ref=e423] [cursor=pointer]
+                          - cell "production" [ref=e426]:
+                            - checkbox "production" [ref=e432] [cursor=pointer]
+                          - cell [ref=e435]:
+                            - button "Feature flag actions" [ref=e437] [cursor=pointer]:
+                              - img [ref=e438]
+                        - row "add kill-switch flag to filter risky-feature-enabled 06/02/2026 Show only flags created by admin admin development production" [ref=e440]:
+                          - cell [ref=e441]:
+                            - generic "Select row" [ref=e443] [cursor=pointer]:
+                              - checkbox [ref=e444]
+                              - img [ref=e445]
+                          - cell [ref=e447]:
+                            - button [ref=e449] [cursor=pointer]:
+                              - img [ref=e450]
+                          - cell "add kill-switch flag to filter risky-feature-enabled" [ref=e452]:
+                            - generic [ref=e454]:
+                              - button "add kill-switch flag to filter" [ref=e455] [cursor=pointer]:
+                                - img [ref=e456]
+                              - link "risky-feature-enabled" [ref=e459] [cursor=pointer]:
+                                - /url: /projects/default/features/risky-feature-enabled
+                                - generic [ref=e460]: risky-feature-enabled
+                          - cell "06/02/2026" [ref=e461]:
+                            - generic [ref=e463]: 06/02/2026
+                          - cell "Show only flags created by admin admin" [ref=e464]:
+                            - button "Show only flags created by admin admin" [ref=e466] [cursor=pointer]:
+                              - generic [ref=e468]: Show only flags created by admin
+                              - img "admin" [ref=e470]
+                          - cell [ref=e471]:
+                            - img [ref=e475]
+                          - cell [ref=e477]:
+                            - generic [ref=e479]:
+                              - img [ref=e481]
+                              - paragraph
+                          - cell "development" [ref=e485]:
+                            - checkbox "development" [checked] [ref=e491] [cursor=pointer]
+                          - cell "production" [ref=e494]:
+                            - checkbox "production" [checked] [ref=e500] [cursor=pointer]
+                          - cell [ref=e503]:
+                            - button "Feature flag actions" [ref=e505] [cursor=pointer]:
+                              - img [ref=e506]
+                        - row "add release flag to filter friendly-greeting-enabled 06/02/2026 Show only flags created by admin admin development production" [ref=e508]:
+                          - cell [ref=e509]:
+                            - generic "Select row" [ref=e511] [cursor=pointer]:
+                              - checkbox [ref=e512]
+                              - img [ref=e513]
+                          - cell [ref=e515]:
+                            - button [ref=e517] [cursor=pointer]:
+                              - img [ref=e518]
+                          - cell "add release flag to filter friendly-greeting-enabled" [ref=e520]:
+                            - generic [ref=e522]:
+                              - button "add release flag to filter" [ref=e523] [cursor=pointer]:
+                                - img [ref=e524]
+                              - link "friendly-greeting-enabled" [ref=e527] [cursor=pointer]:
+                                - /url: /projects/default/features/friendly-greeting-enabled
+                                - generic [ref=e528]: friendly-greeting-enabled
+                          - cell "06/02/2026" [ref=e529]:
+                            - generic [ref=e531]: 06/02/2026
+                          - cell "Show only flags created by admin admin" [ref=e532]:
+                            - button "Show only flags created by admin admin" [ref=e534] [cursor=pointer]:
+                              - generic [ref=e536]: Show only flags created by admin
+                              - img "admin" [ref=e538]
+                          - cell [ref=e539]:
+                            - img [ref=e543]
+                          - cell [ref=e545]:
+                            - generic [ref=e547]:
+                              - img [ref=e549]
+                              - paragraph
+                          - cell "development" [ref=e553]:
+                            - checkbox "development" [ref=e559] [cursor=pointer]
+                          - cell "production" [ref=e562]:
+                            - checkbox "production" [ref=e568] [cursor=pointer]
+                          - cell [ref=e571]:
+                            - button "Feature flag actions" [ref=e573] [cursor=pointer]:
+                              - img [ref=e574]
+      - contentinfo [ref=e576]:
+        - generic [ref=e577]:
+          - generic "API details" [ref=e579]:
+            - heading "Unleash Open Source 6.10.1" [level=2] [ref=e580]
+            - generic [ref=e581]: "Upgrade available - Latest Enterprise release: 7.0.0"
+            - text: The enterprise ready feature flag service.
+            - text: 398d1316-79a8-4702-9a9b-3afff13e5ded
+          - generic [ref=e583]:
+            - generic "Unleash SDK" [ref=e585]:
+              - heading "Server SDKs" [level=2] [ref=e586]
+              - list [ref=e587]:
+                - listitem [ref=e588]:
+                  - link "Node.js" [ref=e591] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/node
+                - listitem [ref=e592]:
+                  - link "Java" [ref=e595] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/java
+                - listitem [ref=e596]:
+                  - link "Go" [ref=e599] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/go
+                - listitem [ref=e600]:
+                  - link "Rust" [ref=e603] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/rust
+                - listitem [ref=e604]:
+                  - link "Ruby" [ref=e607] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/ruby
+                - listitem [ref=e608]:
+                  - link "Python" [ref=e611] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/python
+                - listitem [ref=e612]:
+                  - link ".NET" [ref=e615] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/dotnet
+                - listitem [ref=e616]:
+                  - link "PHP" [ref=e619] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/php
+                - listitem [ref=e620]:
+                  - link "All SDKs" [ref=e623] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks
+            - generic "Unleash SDK" [ref=e625]:
+              - heading "Frontend SDKs" [level=2] [ref=e626]
+              - list [ref=e627]:
+                - listitem [ref=e628]:
+                  - link "Unleash Proxy" [ref=e631] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/unleash-proxy
+                - listitem [ref=e632]:
+                  - link "JavaScript" [ref=e635] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/javascript-browser
+                - listitem [ref=e636]:
+                  - link "React" [ref=e639] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/react
+                - listitem [ref=e640]:
+                  - link "Next.js" [ref=e643] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/next-js
+                - listitem [ref=e644]:
+                  - link "Vue" [ref=e647] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/vue
+                - listitem [ref=e648]:
+                  - link "iOS" [ref=e651] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/ios-proxy
+                - listitem [ref=e652]:
+                  - link "Android" [ref=e655] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/android-proxy
+                - listitem [ref=e656]:
+                  - link "Flutter" [ref=e659] [cursor=pointer]:
+                    - /url: https://docs.getunleash.io/reference/sdks/flutter
+            - generic [ref=e661]:
+              - heading "About" [level=2] [ref=e662]
+              - list [ref=e663]:
+                - listitem [ref=e664]:
+                  - link "getunleash.io" [ref=e667] [cursor=pointer]:
+                    - /url: https://www.getunleash.io/
+                - listitem [ref=e668]:
+                  - link "Twitter" [ref=e671] [cursor=pointer]:
+                    - /url: https://twitter.com/getunleash
+                - listitem [ref=e672]:
+                  - link "LinkedIn" [ref=e675] [cursor=pointer]:
+                    - /url: https://www.linkedin.com/company/getunleash
+                - listitem [ref=e676]:
+                  - link "GitHub" [ref=e679] [cursor=pointer]:
+                    - /url: https://github.com/Unleash/unleash
+                - listitem [ref=e680]:
+                  - link "Slack Community" [ref=e683] [cursor=pointer]:
+                    - /url: https://slack.unleash.run
+  - status [ref=e4]: Navigated to Project overview – Default
