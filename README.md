@@ -4,6 +4,7 @@ POC comparativo de dos plataformas auto-hospedadas de feature flags — **Unleas
 
 ## Qué se demuestra
 
+- **Librería reutilizable** (`:feature-flags`) que encapsula toda la infraestructura de flags como un starter de Spring Boot, agnóstica del proveedor y del dominio de la app.
 - **2 proveedores** auto-hospedados con UI de administración (Unleash, Flagsmith) intercambiables por perfil de Spring.
 - **3 patrones de consumo** en el código Java:
   1. **Enum estático estilo Togglz** — `AppFlag.X.isActive()`, cero DI en el sitio de consumo.
@@ -21,25 +22,109 @@ POC comparativo de dos plataformas auto-hospedadas de feature flags — **Unleas
 
 ## Estructura del proyecto
 
+El proyecto es un build Gradle multi-módulo con dos módulos:
+
 ```
-src/main/java/com/khz/featureflagpoc/
-├── controller/    Endpoints REST (uno por escenario)
-├── service/       Lógica de aplicación; CheckoutRouter + checkout/ (estrategias)
-├── model/         User y Plan — modelo de dominio puro (record + enum)
-├── repository/    UserRepository (puerto) + UserRepositoryImpl (adapter)
-├── persistence/   UserEntity (@Entity), UserJpaRepository, UserMapper (MapStruct), UserSeeder
-├── web/           CurrentUserHolder, CurrentUserInterceptor, WebMvcConfig
-└── flags/         FeatureFlags (puerto), EvalContext, AppFlag (registro),
-                   Flags (accesor estático), FlagsInitializer
-    ├── unleash/   Adapter + Configuration + Properties
-    └── flagsmith/ Adapter + Configuration + Properties
+feature-flag-poc/
+├── settings.gradle              include 'feature-flags', 'app'
+├── build.gradle                 configuración compartida (toolchain Java 25, repos)
+├── compose.yaml                 infraestructura de dev (Unleash + Flagsmith)
+│
+├── feature-flags/               ← LIBRERÍA reutilizable (Spring Boot starter)
+│   └── src/main/java/com/khz/featureflag/
+│       ├── spi/                 FeatureFlags (puerto), EvalContext, ContextProvider, NoOpFeatureFlags
+│       ├── Flags.java           accesor estático
+│       ├── autoconfigure/       FeatureFlagsAutoConfiguration + FlagsInitializer
+│       ├── unleash/             Adapter + Configuration + Properties
+│       └── flagsmith/           Adapter + Configuration + Properties
+│   └── src/main/resources/META-INF/spring/...AutoConfiguration.imports
+│
+└── app/                         ← APLICACIÓN POC (consume la librería)
+    └── src/main/java/com/khz/featureflagpoc/
+        ├── controller/          Endpoints REST (uno por escenario)
+        ├── service/             Lógica de aplicación; CheckoutRouter + checkout/ (estrategias)
+        ├── model/               User y Plan — modelo de dominio puro (record + enum)
+        ├── repository/          UserRepository (puerto) + UserRepositoryImpl (adapter)
+        ├── persistence/         UserEntity (@Entity), UserJpaRepository, UserMapper, UserSeeder
+        ├── web/                 CurrentUserHolder, CurrentUserInterceptor, WebMvcConfig,
+        │                        UserContextProvider (implementa el SPI de la librería)
+        └── flags/               AppFlag (registro de flags específico de la app)
 ```
 
 Reglas de dependencia:
+- **`app` → `feature-flags`, nunca al revés.** La librería no conoce el modelo de dominio de la app.
 - `model/` no conoce Spring/JPA/MapStruct.
-- `service/`, `controller/`, `web/` solo conocen el puerto `UserRepository` y `FeatureFlags`.
+- `service/`, `controller/`, `web/` solo conocen el puerto `UserRepository` y el SPI `FeatureFlags`.
 - `persistence/` es la única capa que importa anotaciones JPA y MapStruct.
-- `flags/` es un slice de infraestructura vertical (puerto + accesores + adaptadores por proveedor).
+- La librería expone un SPI (`FeatureFlags` + `EvalContext` + `ContextProvider`) y trae los adaptadores por proveedor; se auto-configura vía Spring Boot.
+
+## Arquitectura de la solución
+
+La capacidad de feature flags vive en una **librería independiente y agnóstica del proveedor** (`:feature-flags`), empaquetada como un *starter* de Spring Boot. La aplicación depende de ella, no al contrario.
+
+```mermaid
+flowchart TB
+    subgraph app["app · com.khz.featureflagpoc"]
+        ctrl["Controllers"]
+        svc["Services"]
+        appflag["AppFlag (registro de flags)"]
+        router["CheckoutRouter"]
+        ucp["UserContextProvider"]
+    end
+
+    subgraph lib["feature-flags · com.khz.featureflag (Spring Boot starter)"]
+        flags["Flags (facade estático)"]
+        spi["FeatureFlags (SPI)"]
+        cp["ContextProvider (SPI)"]
+        un["UnleashAdapter · @Profile unleash"]
+        fs["FlagsmithAdapter · @Profile flagsmith"]
+        noop["NoOpFeatureFlags · @Profile default"]
+    end
+
+    unleash[("servidor Unleash")]
+    flagsmith[("servidor Flagsmith")]
+
+    ctrl --> svc
+    svc -->|"Patrón 1"| appflag
+    svc -->|"Patrón 2"| router
+    svc -->|"Patrón 3: inyecta"| spi
+    router --> appflag
+    appflag --> flags
+    flags --> spi
+    flags -. "contexto ambiente" .-> cp
+    ucp -. "implements" .-> cp
+    spi --> un
+    spi --> fs
+    spi --> noop
+    un --> unleash
+    fs --> flagsmith
+```
+
+**Inversión de dependencias en tiempo de ejecución** — la librería pide el contexto a la app, nunca al revés:
+
+```mermaid
+sequenceDiagram
+    participant C as Controller / Service
+    participant F as Flags (librería)
+    participant CP as UserContextProvider (app)
+    participant A as Adapter (Unleash/Flagsmith)
+    participant P as Servidor del proveedor
+
+    C->>F: AppFlag.X.isActive()
+    F->>CP: currentContext()
+    CP-->>F: EvalContext(userId, {plan, country})
+    F->>A: isEnabled(key, ctx)
+    A->>P: evaluación con atributos
+    P-->>A: resultado
+    A-->>F: boolean
+    F-->>C: boolean
+```
+
+Tres decisiones de diseño sostienen esta arquitectura:
+
+- **Inversión de dependencias vía `ContextProvider`.** La librería evalúa flags contra un `EvalContext` (un `userId` + atributos), pero **no sabe qué es un `User`**. El `Flags` estático pide el contexto ambiente a un `ContextProvider`; la app implementa ese SPI en `UserContextProvider`, traduciendo su `User` request-scoped a atributos (`plan`, `country`). Así la flecha de dependencia apunta siempre `app → librería`.
+- **Auto-configuración (estilo starter).** Como la librería vive en un paquete distinto al `@SpringBootApplication` de la app, el component-scan no la alcanza. En su lugar, `FeatureFlagsAutoConfiguration` se registra vía `META-INF/spring/...AutoConfiguration.imports` y selecciona **exactamente un** adaptador según el perfil de Spring (`unleash`, `flagsmith`, o `default` → NoOp).
+- **Config del proveedor dentro de la librería.** Los valores de conexión (URLs, app-name, token de dev) son *defaults* en los `@ConfigurationProperties` de la librería (`@DefaultValue`), igual que `spring.data.redis.*`. La app solo aporta lo que es genuinamente suyo: el secreto `environment-key` de Flagsmith y el binding de docker-compose. Su `application.yaml` no se ensucia con config de cada proveedor.
 
 ## Usuarios pre-cargados
 
@@ -68,7 +153,7 @@ Todo request debe enviar el header `x-user-id` con uno de estos identificadores.
 ### Con Unleash
 
 ```bash
-./gradlew bootRun --args='--spring.profiles.active=unleash'
+./gradlew :app:bootRun --args='--spring.profiles.active=unleash'
 ```
 
 Spring Boot levanta automáticamente los contenedores `unleash-db` (Postgres) y `unleash`. Tras ~10 s la app está lista en `http://localhost:8080` y la UI de Unleash en `http://localhost:4242`.
@@ -77,7 +162,7 @@ Credenciales por defecto:
 - Usuario: `admin`
 - Contraseña: `unleash4all`
 
-El token cliente `default:development.unleash-insecure-api-token` ya está pre-cargado en el contenedor mediante la env var `INIT_CLIENT_API_TOKENS` y coincide con el `application-unleash.yaml`. No hay paso manual para vincular la app al servidor.
+El token cliente `default:development.unleash-insecure-api-token` ya está pre-cargado en el contenedor mediante la env var `INIT_CLIENT_API_TOKENS` y coincide con el *default* que trae la librería `:feature-flags` (`UnleashProperties`). No hay paso manual para vincular la app al servidor.
 
 #### Crear los flags en Unleash
 
@@ -104,7 +189,7 @@ Para evaluación basada en atributos, agrega un constraint a la estrategia:
 ### Con Flagsmith
 
 ```bash
-./gradlew bootRun --args='--spring.profiles.active=flagsmith'
+./gradlew :app:bootRun --args='--spring.profiles.active=flagsmith'
 ```
 
 Spring Boot levanta `flagsmith-db` (Postgres) y `flagsmith` (Django). El primer arranque tarda ~30–60 s mientras corren las migraciones.
@@ -117,7 +202,10 @@ Flagsmith no trae credenciales por defecto — hay que registrar al primer admin
 2. Sigue el wizard: nombre de organización → nombre de proyecto → te lleva al entorno `Development`.
 3. Ve a **SDK Keys** y copia la **Server-side environment key** (formato `ser.xxxxxxxx`).
    - Si la sección de Server-side está vacía, créala con "Create server-side environment key".
-4. Pega esa clave en `src/main/resources/application-flagsmith.yaml`, reemplazando el placeholder.
+4. Aporta esa clave a la app (es un secreto por-usuario, vive del lado de la app, no de la librería). Cualquiera de estas opciones:
+   - Editar `app/src/main/resources/application.yaml`, documento del perfil `flagsmith`, propiedad `featureflags.flagsmith.environment-key`.
+   - O pasarla por env var: `FEATUREFLAGS_FLAGSMITH_ENVIRONMENT_KEY=ser.xxxx`.
+   - O por argumento: `--args='--spring.profiles.active=flagsmith --featureflags.flagsmith.environment-key=ser.xxxx'`.
 5. Reinicia la app (`Ctrl-C` + el comando de `bootRun` otra vez — DevTools no detecta cambios en YAML por defecto sin `processResources`).
 
 #### Crear los flags en Flagsmith
@@ -194,7 +282,7 @@ Usado en `CheckoutService` + `CheckoutRouter`. El servicio depende de la interfa
 
 ### Patrón 3 — Inyección clásica de Spring
 
-Usado en `RiskyFeatureService` y `ExperimentService`. El servicio inyecta `FeatureFlags` + `UserRepository` y construye `EvalContext.fromUser(user)` explícitamente. Es el patrón ortodoxo de Spring.
+Usado en `RiskyFeatureService` y `ExperimentService`. El servicio inyecta `FeatureFlags` + `UserRepository` y construye el contexto explícitamente con `UserContextProvider.fromUser(user)`. Es el patrón ortodoxo de Spring.
 
 **Cuándo usarlo:** por defecto. Kill switches, circuit breakers, checks de entitlements, cualquier evaluación que se vaya a testear con estados variados de flag. Es el más explícito y testeable.
 
@@ -213,7 +301,8 @@ Usado en `RiskyFeatureService` y `ExperimentService`. El servicio inyecta `Featu
 ## Build y verificación
 
 ```bash
-./gradlew compileJava          # solo compila
-./gradlew build                # compila + tests + jar
-./gradlew bootRun --args='...' # arranca la app
+./gradlew :feature-flags:build      # compila + empaqueta la librería (jar normal, sin bootJar)
+./gradlew :app:build                # compila la app contra la librería + tests
+./gradlew build                     # build completo de ambos módulos
+./gradlew :app:bootRun --args='...' # arranca la app
 ```

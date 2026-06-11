@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: feature-flag-poc
+  datasource:
+    url: jdbc:h2:mem:featureflagpoc
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  docker:
+    compose:
+      # compose.yaml lives at the repo root; bootRun's working directory is this module (app/).
+      file: ../compose.yaml
+      readiness:
+        wait: never
+
+logging:
+  level:
+    # Feature-flag library (adapters log evaluations at DEBUG) + app-side flag registry.
+    com.khz.featureflag: DEBUG
+    com.khz.featureflagpoc.flags: DEBUG
+
+# Provider connection config lives in the :feature-flags library (sensible defaults via
+# @ConfigurationProperties). The app only keeps what is genuinely app-side: the dev
+# docker-compose binding, and Flagsmith's per-user environment-key secret.
+---
+spring:
+  config:
+    activate:
+      on-profile: unleash
+  docker:
+    compose:
+      profiles:
+        active: unleash
+---
+spring:
+  config:
+    activate:
+      on-profile: flagsmith
+  docker:
+    compose:
+      profiles:
+        active: flagsmith
+featureflags:
+  flagsmith:
+    # Per-user secret generated in your local Flagsmith instance (SDK Keys → server-side key).
+    # Override via this property or the FEATUREFLAGS_FLAGSMITH_ENVIRONMENT_KEY env var.
+    environment-key: ser.f4r42pMfBcJnzsGRX7q78D

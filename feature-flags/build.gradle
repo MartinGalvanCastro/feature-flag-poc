@@ -1,0 +1,32 @@
+// Reusable feature-flag abstraction packaged as a Spring Boot library (a mini "starter").
+// It is a plain java-library: the Spring Boot plugin is intentionally NOT applied, so the
+// build produces an ordinary jar (no executable bootJar). Version alignment with the app
+// comes from importing the Spring Boot BOM via io.spring.dependency-management.
+plugins {
+    id 'java-library'
+    id 'io.spring.dependency-management'
+}
+
+description = 'Provider-agnostic feature-flag abstraction (Unleash + Flagsmith) as a Spring Boot library'
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.boot:spring-boot-dependencies:4.0.6"
+    }
+}
+
+dependencies {
+    // SPI + Spring annotations are part of the library's public API surface.
+    api 'org.springframework.boot:spring-boot-autoconfigure'
+    // @PostConstruct lifecycle hooks — not transitive via spring-boot-autoconfigure on Boot 4.
+    implementation 'jakarta.annotation:jakarta.annotation-api'
+
+    // Provider SDKs are an implementation detail, hidden from the consuming app's compile classpath.
+    implementation 'io.getunleash:unleash-client-java:10.0.0'
+    implementation 'com.flagsmith:flagsmith-java-client:7.4.2'
+
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    annotationProcessor 'org.springframework.boot:spring-boot-autoconfigure-processor'
+}

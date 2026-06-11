@@ -40,3 +40,6 @@ out/
 ## OMC
 .omc/
 .claude/settings.local.json
+
+## Playwright MCP artifacts (console logs + page snapshots)
+.playwright-mcp/

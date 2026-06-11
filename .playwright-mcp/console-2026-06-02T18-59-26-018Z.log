@@ -1,3 +1,0 @@
-[     120ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:8000/api/v1/organisations/1/usage-data/?period=current_billing_period:0
-[     333ms] [LOG] Deprecated as of 10.7.0. highlightBlock will be removed entirely in v12.0 @ http://localhost:8000/static/main.4550bd9141ffd18d.js:4
-[     333ms] [LOG] Deprecated as of 10.7.0. Please use highlightElement now. @ http://localhost:8000/static/main.4550bd9141ffd18d.js:4

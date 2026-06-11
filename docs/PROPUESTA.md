@@ -217,30 +217,119 @@ public class RiskyFeatureService {
 
 **Trade-off principal**: máxima testabilidad y explicitud, al costo de una inyección adicional. La explicitud es una virtud aquí: el constructor declara que el servicio depende de configuración externa.
 
-### 3.5 Matriz: qué patrón para qué caso de uso
-
-| Caso de uso | Patrón recomendado | Razón |
-|---|---|---|
-| Kill switch (apagar feature rota en producción) | 3 | Debe ser explícito y testeable; el sitio de consulta es crítico |
-| Rollout gradual por porcentaje | 3 | El SDK hace el bucketing; el servicio inyecta y consulta |
-| Targeting por atributos (plan, región, tenant) | 3 | Necesitás pasar el `EvalContext` con el usuario |
-| Dark launch con implementación alternativa real | 2 | El router aísla el flag; el servicio no lo conoce |
-| Migración de cliente/SDK/integración legacy → nuevo | 2 | Dos implementaciones de la misma interfaz; switcheable |
-| Toggle de verbosidad / sampling de logs por endpoint | 1 | Operacional, no en hot path de negocio |
-| Toggle de instrumentación temporal (métricas extra, spans de tracing) | 1 | Operacional, sin lógica de negocio que testear |
-| Habilitar/deshabilitar un job batch o cambiarle su cadencia | 1 | Operacional, no requiere testear con el flag variando |
-| Toggle de campos no críticos en payloads de response (metadata de debug, etc.) | 1 | Cambio inocuo del contrato, no testeado contra el flag |
-| Entitlement de plan (función premium / free) | 3 | Necesitás contexto del usuario, debes testearlo |
-| Experimentación A/B simple (control vs treatment) | 3 | Consulta `variant(...)` con el `EvalContext` |
-| Refactor de un módulo entero con nueva implementación | 2 | El uso clásico del strategy + router |
-
-### 3.6 Convenciones operativas que aplican a los tres patrones
+### 3.5 Convenciones operativas que aplican a los tres patrones
 
 - **Naming**: kebab-case, descriptivo. Patrón sugerido `<area>-<feature>-enabled` para booleanos, `<area>-<feature>-variant` para variantes. Ejemplos: `checkout-v2-enabled`, `pricing-rollout-percentage`, `onboarding-flow-variant`.
 - **Registro tipado obligatorio**: el enum `AppFlag` (o equivalente por servicio) es la única fuente de verdad. Cualquier consulta a un flag pasa por una constante del enum, nunca por un literal de string.
 - **Default seguro**: cada flag debe documentar qué pasa cuando el proveedor está caído o el flag no existe todavía. Para kill switches el default es `false` (la nueva ruta no se ejecuta, la app cae al path estable). Para releases el default también es `false`. La regla: **el default debe dejar el servicio en su estado más conservador**.
 - **Comportamiento ante caída del proveedor**: la app **debe arrancar y operar** con defaults seguros si el proveedor está caído al boot. Esto se logra usando polling asíncrono del SDK (validado en la POC). No usar `synchronousFetchOnInitialisation` o equivalentes que bloqueen el arranque.
 - **Ciclo de vida**: cada flag se crea con una fecha de revisión en la descripción del flag dentro del proveedor. Revisión periódica (mensual o trimestral según volumen) para eliminar flags muertos. Un flag estable en el mismo estado durante mucho tiempo es candidato a borrarse y hardcodear la decisión.
+
+### 3.6 Arquitectura de la solución: librería reutilizable + aplicación
+
+El estándar de la sección 3 no es solo una guía de estilo: se materializa en una **librería independiente** (`:feature-flags`) que cualquier servicio de la organización puede consumir como dependencia. El POC es un build Gradle multi-módulo: un módulo `app` (la aplicación) y un módulo `feature-flags` (la librería empaquetada como *starter* de Spring Boot).
+
+```mermaid
+flowchart TB
+    subgraph app["app · com.khz.featureflagpoc"]
+        svc["Controller → Service<br/>(AppFlag estático · CheckoutRouter · inyección de FeatureFlags)"]
+        ucp["UserContextProvider"]
+    end
+
+    subgraph lib["feature-flags · com.khz.featureflag (starter)"]
+        flags["Flags (facade)"]
+        spi["FeatureFlags (SPI)"]
+        cp["ContextProvider (SPI)"]
+        adapters["UnleashAdapter · FlagsmithAdapter · NoOp<br/>(auto-config elige por perfil)"]
+    end
+
+    unleash[("servidor Unleash")]
+    flagsmith[("servidor Flagsmith")]
+
+    svc --> flags
+    flags --> spi
+    flags -. "contexto ambiente" .-> cp
+    ucp -. "implements" .-> cp
+    spi --> adapters
+    adapters --> unleash
+    adapters --> flagsmith
+```
+
+Tres principios sostienen el diseño:
+
+- **Inversión de dependencias.** La librería evalúa contra un `EvalContext` (un `userId` + atributos) y **no conoce el modelo de dominio de la app** (`User`, `Plan`). El `Flags` estático obtiene el contexto ambiente de un `ContextProvider` (SPI); la aplicación lo implementa (`UserContextProvider`) traduciendo su usuario request-scoped a atributos. La flecha de dependencia siempre apunta `app → librería`, requisito para que la librería sea reutilizable por otros servicios.
+- **Auto-configuración estilo starter.** La librería se registra vía `META-INF/spring/...AutoConfiguration.imports` (no por component-scan, que no alcanza su paquete) y activa **exactamente un** adaptador según el perfil de Spring (`unleash`, `flagsmith`, `default` → NoOp). Adoptar la capacidad en un servicio nuevo es: agregar la dependencia + activar un perfil.
+- **Config del proveedor encapsulada.** Los valores de conexión son *defaults* en los `@ConfigurationProperties` de la librería (`@DefaultValue`), igual que los starters oficiales (`spring.data.redis.*`). El servicio consumidor solo aporta secretos y overrides por entorno; su `application.yaml` no carga la configuración de cada proveedor.
+
+Esto convierte el "estándar a nivel de código" en un artefacto distribuible: el puerto, el registro, los tres patrones y los adaptadores viven en un solo lugar versionado, y la organización los consume sin reimplementarlos servicio por servicio.
+
+### 3.7 Uso desde Flutter — feature flags y A/B testing
+
+Los mismos flags definidos en el proveedor se consumen desde un cliente Flutter con los **SDKs client-side oficiales**. La diferencia clave frente al backend Java es **a qué endpoint y con qué credencial** se conecta el cliente:
+
+- **Unleash**: el cliente NO habla con la API de administración. Se conecta al **Frontend API** de Unleash o a **Unleash Edge/Proxy** con un **frontend token** (no el token de servidor). SDK: `unleash_proxy_client_flutter`.
+- **Flagsmith**: usa la **client-side environment key** (`env.xxxxxx`), distinta de la server-side key (`ser.xxxxxx`) que usa el backend. SDK: paquete `flagsmith` (Dart).
+
+> **Regla de seguridad**: nunca embarques una server-side key en la app — todo lo que llega al cliente es público. Los flags evaluados client-side son visibles para el usuario; sirven para gating de UI/UX, no para esconder secretos ni reglas de negocio sensibles (eso se queda en el backend).
+
+**Unleash (Flutter):**
+
+```dart
+final unleash = UnleashClient(
+  url: Uri.parse('https://<edge-o-frontend>/api/frontend'),
+  clientKey: '<frontend-token>',
+  appName: 'mi-app-flutter',
+);
+
+// Mismo concepto que el EvalContext del backend: userId + atributos de targeting.
+unleash.updateContext(UnleashContext(userId: user.id, properties: {
+  'plan': user.plan,
+  'country': user.country,
+}));
+await unleash.start();
+
+if (unleash.isEnabled('friendly-greeting-enabled')) { /* render UI nueva */ }
+
+// Re-render reactivo cuando cambian los flags (polling / streaming).
+unleash.on('update', (_) => setState(() {}));
+```
+
+**Flagsmith (Flutter):**
+
+```dart
+import 'package:flagsmith/flagsmith.dart';
+
+final flagsmith = FlagsmithClient(
+  apiKey: '<client-side-environment-key>',          // env.xxxx
+  config: FlagsmithConfig(enableRealtimeUpdates: true),
+);
+await flagsmith.initialize();
+
+final user = Identity(identifier: user.id);          // identidad para targeting / segmentos
+final enabled = await flagsmith.isFeatureFlagEnabled('friendly-greeting-enabled', user: user);
+```
+
+En ambos casos se reusa el mismo modelo de targeting del backend: identificar al usuario (`userId` / `identifier`) y pasar atributos (`plan`, `country`). Las reglas y segmentos definidos una vez en el proveedor aplican tanto al backend como a Flutter.
+
+**A/B testing.** El experimento se modela igual que en el backend: una variante (Unleash) o feature multivariante (Flagsmith). El SDK hace **bucketing determinístico por `userId`/identidad**, de modo que **un mismo usuario cae en la misma variante en backend y en Flutter** si se usa el mismo identificador — requisito para experimentos coherentes cross-stack.
+
+```dart
+// Unleash — variante de un flag con variantes
+final variant = unleash.getVariant('experiment-variant');
+final ui = switch (variant.name) {
+  'treatment' => const NewCheckoutScreen(),
+  _           => const ControlCheckoutScreen(),
+};
+analytics.logExposure('experiment-variant', variant.name);   // registrar la exposición
+```
+
+```dart
+// Flagsmith — feature multivariante → valor de control / variante
+final variant = await flagsmith.getFeatureFlagValue('experiment-variant', user: user) ?? 'control';
+analytics.logExposure('experiment-variant', variant);
+```
+
+La **medición** del experimento (conversión por variante) vive en tu plataforma de analytics: el proveedor solo asigna la variante de forma estable; la app registra la **exposición** y el **resultado**, y se comparan. Como Unleash y Flagsmith tienen SDK Flutter/Dart oficiales, el estándar de flags de esta propuesta se extiende al cliente móvil sin cambiar de proveedor.
 
 ## 4. Plataformas evaluadas
 
@@ -250,11 +339,11 @@ Se evaluaron **dos alternativas OSS auto-hospedadas**: Unleash y Flagsmith. Amba
 
 Plataforma OSS escrita en Node, respaldada por Bakken & Bæck. SDK Java de los más maduros del mercado entre opciones OSS y de pago. Las credenciales de admin vienen baked en la imagen (`admin` / `unleash4all`) y el SDK token se pre-aprovisiona vía env var del compose, lo que reduce el setup inicial a un `docker compose up`.
 
-![Unleash — lista de features con tipos semánticos](images/unleash-03-features-list.png)
+![Unleash — lista de features con tipos semánticos](https://raw.githubusercontent.com/MartinGalvanCastro/feature-flag-poc/main/docs/images/unleash-03-features-list.png)
 
 Cada flag tiene **estrategias** por environment. La estrategia default (`flexibleRollout`) cubre los casos comunes: porcentaje de rollout, stickiness, y constraints sobre el evaluation context. Las constraints se aplican inline a la estrategia y consultan los atributos del request — en nuestra POC, `plan` y `country`.
 
-![Unleash — flag con strategy expandida y constraints](images/unleash-06-experiment-strategy.png)
+![Unleash — flag con strategy expandida y constraints](https://raw.githubusercontent.com/MartinGalvanCastro/feature-flag-poc/main/docs/images/unleash-06-experiment-strategy.png)
 
 **Diferencias OSS vs Pro/Enterprise** (lo que el OSS no tiene):
 
@@ -270,11 +359,11 @@ Cada flag tiene **estrategias** por environment. La estrategia default (`flexibl
 
 Plataforma OSS escrita en Django + React, respaldada por Bullet Train Ltd. Foco en segmentación rica por traits de usuario y en remote config (no solo booleanos). Requiere registro manual del primer admin en la UI; no trae credenciales por defecto ni env var para pre-aprovisionarlas.
 
-![Flagsmith — lista de features con summary cards](images/flagsmith-03-features-list.png)
+![Flagsmith — lista de features con summary cards](https://raw.githubusercontent.com/MartinGalvanCastro/feature-flag-poc/main/docs/images/flagsmith-03-features-list.png)
 
 Flagsmith modela las variantes como un tipo separado de feature ("Multivariate"), con un valor de control y variantes adicionales con pesos. La segmentación se gestiona a nivel de proyecto como reglas reutilizables, y se aplican a features mediante segment overrides.
 
-![Flagsmith — feature multivariate con control + variantes](images/flagsmith-05-multivariate-detail.png)
+![Flagsmith — feature multivariate con control + variantes](https://raw.githubusercontent.com/MartinGalvanCastro/feature-flag-poc/main/docs/images/flagsmith-05-multivariate-detail.png)
 
 **Diferencias OSS vs Enterprise** (lo que el OSS no tiene):
 
@@ -304,18 +393,7 @@ Razones:
 
 Flagsmith no es una mala elección — gana en UX orientada a operadores no técnicos y en la separación explícita de client-side/server-side keys. Pero en nuestro contexto (equipo de ingeniería como primer consumidor, foco en consistencia del SDK Java, deseo de menor ceremonia operativa), Unleash es mejor encaje.
 
-**Recomendación de patrones**: los tres descritos en la sección 3 son los patrones permitidos a nivel de organización. La matriz de la sección 3.5 es la guía de cuándo usar cada uno.
-
-## 6. Decisión solicitada
-
-1. **Adoptar el estándar de uso de la sección 3** como guía para los equipos de la organización al integrar feature flags.
-2. **Adoptar Unleash OSS** como proveedor inicial para implementar el estándar.
-3. **Designar owners**:
-   - Owner del **estándar** (sección 3): quién mantiene la guía y resuelve dudas de patrones / naming / lifecycle.
-   - Owner de la **infraestructura del proveedor**: quién opera Unleash y su backing store.
-4. **Confirmar stakeholders** que deben revisar y firmar este documento.
-
-El plan de implementación, cronograma, decisiones de despliegue (entorno, multi-AZ, backups, integración con CI/CD) quedan fuera del scope de este documento y se definen una vez aprobada la propuesta.
+**Recomendación de patrones**: los tres descritos en la sección 3 son los patrones permitidos a nivel de organización. Cada patrón documenta sus casos de uso donde gana y donde pierde (secciones 3.2–3.4); la regla es usar el patrón apropiado al escenario, no defaultear siempre al mismo.
 
 ## Apéndice — Código de referencia
 
@@ -323,10 +401,12 @@ Repositorio de la POC: <https://github.com/MartinGalvanCastro/feature-flag-poc>.
 
 Archivos clave de cada patrón:
 
-- Patrón 1 (enum estático): `src/main/java/com/khz/featureflagpoc/service/GreetingService.java` + `flags/Flags.java` + `flags/AppFlag.java`
-- Patrón 2 (strategy + router): `src/main/java/com/khz/featureflagpoc/service/CheckoutRouter.java` + `service/CheckoutService.java` + `service/checkout/*`
-- Patrón 3 (inyección clásica): `src/main/java/com/khz/featureflagpoc/service/RiskyFeatureService.java` + `service/ExperimentService.java`
-- Puerto compartido: `src/main/java/com/khz/featureflagpoc/flags/FeatureFlags.java` + `flags/EvalContext.java`
-- Adapters por proveedor: `src/main/java/com/khz/featureflagpoc/flags/unleash/UnleashAdapter.java` + `flags/flagsmith/FlagsmithAdapter.java`
+- Patrón 1 (enum estático): `app/src/main/java/com/khz/featureflagpoc/service/GreetingService.java` + `app/.../flags/AppFlag.java` + librería `feature-flags/src/main/java/com/khz/featureflag/Flags.java`
+- Patrón 2 (strategy + router): `app/src/main/java/com/khz/featureflagpoc/service/CheckoutRouter.java` + `service/CheckoutService.java` + `service/checkout/*`
+- Patrón 3 (inyección clásica): `app/src/main/java/com/khz/featureflagpoc/service/RiskyFeatureService.java` + `service/ExperimentService.java`
+- Puerto compartido (librería): `feature-flags/src/main/java/com/khz/featureflag/spi/FeatureFlags.java` + `spi/EvalContext.java` + `spi/ContextProvider.java`
+- Adapters por proveedor (librería): `feature-flags/src/main/java/com/khz/featureflag/unleash/UnleashAdapter.java` + `flagsmith/FlagsmithAdapter.java`
+- Auto-configuración (librería): `feature-flags/src/main/java/com/khz/featureflag/autoconfigure/FeatureFlagsAutoConfiguration.java`
+- Puente app→librería: `app/src/main/java/com/khz/featureflagpoc/web/UserContextProvider.java`
 
 Documentación de usuario de la POC: `README.md` en la raíz del repositorio.
